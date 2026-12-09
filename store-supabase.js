@@ -131,6 +131,27 @@ async function changeCategory(id, newCategory){
   }
 }
 
+async function renameItem(id, newName){
+  const it = items.find(i => i.id === id);
+  if(!it || !newName || it.name === newName) return;
+  it.name = newName;
+  render();
+  pendingEdits++;
+  let error;
+  try{
+    ({ error } = await sb.from(TABLE).update({ name: newName }).eq('id', id));
+  }catch(e){
+    error = e;
+  }finally{
+    pendingEdits--;
+  }
+  if(error){
+    console.error('renameItem failed', error);
+    showToast('名前を直せませんでした。通信を確認してもう一度試してね');
+    resyncItems();
+  }
+}
+
 async function deleteItem(id){
   const it = items.find(i => i.id === id);
   items = items.filter(i => i.id !== id);

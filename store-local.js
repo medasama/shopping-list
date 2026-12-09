@@ -73,6 +73,16 @@ function changeCategory(id, newCategory){
   if(idx !== -1){ all[idx].category = newCategory; writeAll(all); }
 }
 
+function renameItem(id, newName){
+  const it = items.find(i => i.id === id);
+  if(!it || !newName || it.name === newName) return;
+  it.name = newName;
+  render();
+  const all = readAll();
+  const idx = all.findIndex(i => i.id === id);
+  if(idx !== -1){ all[idx].name = newName; writeAll(all); }
+}
+
 function deleteItem(id){
   items = items.filter(i => i.id !== id);
   removingIds.delete(id);
