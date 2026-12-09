@@ -300,12 +300,12 @@
     40%{ transform:translateY(2px); opacity:1; }
     100%{ transform:translateY(0); opacity:1; }
   }
-  /* 右へスワイプして消す（D） */
+  /* 左へスワイプして消す（D） */
   li.item.swiping{ transition:none; animation:none; z-index:2; }
   li.item.swiping::before{
     content:"✕";
     position:absolute;
-    left:-48px;
+    right:-48px;
     top:50%;
     width:34px;
     height:34px;
@@ -337,6 +337,49 @@
     70%{ opacity:0.9; }
     100%{ opacity:0; transform:translate(var(--bx,0px), var(--by,-30px)) scale(1.5); }
   }
+  /* 品目をタップして名前を直す */
+  li.item:not(.removing) .item-name{ cursor:pointer; }
+  .edit-sheet{
+    position:fixed;
+    inset:0;
+    z-index:10000;
+    display:none;
+    align-items:flex-end;
+    justify-content:center;
+    background:rgba(20,50,66,0.35);
+  }
+  .edit-sheet.show{ display:flex; }
+  .edit-card{
+    width:min(520px, 100%);
+    background:var(--card);
+    border-radius:22px 22px 0 0;
+    padding:18px 16px calc(18px + env(safe-area-inset-bottom));
+    box-shadow:0 -6px 20px rgba(0,0,0,0.18);
+  }
+  .edit-title{ font-size:14px; color:var(--ink-soft); margin:0 0 10px; }
+  .edit-card input{
+    width:100%;
+    padding:13px 14px;
+    border:1px solid var(--line);
+    border-radius:16px;
+    font-size:17px;
+    background:#fff;
+    color:var(--ink);
+  }
+  .edit-card input:focus{ outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); }
+  .edit-actions{ display:flex; gap:10px; margin-top:14px; }
+  .edit-actions button{
+    flex:1;
+    padding:12px 0;
+    border:none;
+    border-radius:999px;
+    font-size:16px;
+    font-weight:700;
+    cursor:pointer;
+  }
+  .edit-cancel{ background:var(--accent-soft); color:var(--accent-dark); }
+  .edit-save{ background:linear-gradient(135deg, var(--accent), var(--accent-dark)); color:#fff; box-shadow:0 3px 8px rgba(31,108,128,0.28); }
+  .edit-actions button:active{ transform:translateY(2px); }
   /* 消したあとの「元に戻す」（E） */
   .undo-toast{
     position:fixed;
@@ -415,6 +458,16 @@
     align-items:center;
     justify-content:center;
     cursor:pointer;
+    position:relative;
+  }
+  /* 丸の大きさはそのまま、押せる範囲だけカードの左端・上下まで広げる */
+  .checkbox::after{
+    content:"";
+    position:absolute;
+    top:-14px;
+    bottom:-14px;
+    left:-21px;
+    right:-11px;
   }
   .checkbox svg{display:none; width:16px; height:16px;}
   li.item.checked .checkbox{background:linear-gradient(135deg, var(--accent), var(--accent-dark));}
@@ -668,7 +721,7 @@
 
   <div class="category-tabs" id="categoryTabs"></div>
 
-  <div class="swipe-hint" id="swipeHint">→ 右にスワイプで消せるよ</div>
+  <div class="swipe-hint" id="swipeHint">← 左にスワイプで消せるよ</div>
   <ul class="list" id="list"></ul>
   <div class="empty" id="emptyMsg" style="display:none;">
     <div class="empty-mascots">
@@ -698,6 +751,7 @@
   let activeCategory = 'すべて';
   let justAddedId = null;
   const removingIds = new Set();
+  let lastSwipeAt = 0;
 
   const listEl = document.getElementById('list');
   const emptyMsg = document.getElementById('emptyMsg');
@@ -819,7 +873,7 @@
     }
   }
 
-  // 右へスワイプして消す。縦スクロールとは区別し、カテゴリ選択・チェックの上では始めない
+  // 左へスワイプして消す。縦スクロールとは区別し、チェックの上では始めない
   function setupSwipeDelete(){
     const THRESHOLD = 100;
     let li = null, pid = null, startX = 0, startY = 0, dx = 0, decided = false, dragging = false;
@@ -835,7 +889,7 @@
     listEl.addEventListener('pointerdown', (e)=>{
       const target = e.target.closest('li.item');
       if(!target || target.classList.contains('removing')) return;
-      if(e.target.closest('select, .checkbox')) return;
+      if(e.target.closest('.checkbox')) return; // カテゴリの上からでもスワイプできる（左スワイプは右側から始めることが多いため）
       if(e.pointerType === 'mouse' && e.button !== 0) return;
       li = target; pid = e.pointerId;
       startX = e.clientX; startY = e.clientY;
@@ -855,8 +909,8 @@
         try{ li.setPointerCapture(pid); }catch(err){}
       }
       if(!dragging) return;
-      dx = Math.max(0, mx);
-      li.style.transform = 'translateX(' + dx + 'px)';
+      dx = Math.max(0, -mx); // 左へ動かした距離
+      li.style.transform = 'translateX(' + (-dx) + 'px)';
       li.style.setProperty('--swipe', Math.min(1, dx / THRESHOLD));
       li.classList.toggle('armed', dx >= THRESHOLD);
     });
@@ -866,12 +920,13 @@
       const el = li, wasDragging = dragging;
       li = null; dragging = false;
       if(!wasDragging) return;
+      lastSwipeAt = Date.now(); // スワイプ直後のタップで編集が開かないように
       if(!cancelled && dx >= THRESHOLD){
         const id = el.dataset.id;
         const it = items.find(i => i.id === id);
         const rect = el.getBoundingClientRect();
         el.style.transition = 'transform 0.22s ease, opacity 0.22s ease';
-        el.style.transform = 'translateX(110%)';
+        el.style.transform = 'translateX(-110%)';
         el.style.opacity = '0';
         popBubbles(rect);
         markSwipeDone();
@@ -964,6 +1019,14 @@
     if(!li) return;
     const id = li.dataset.id;
     const action = e.target.closest('[data-action]')?.dataset.action;
+    if(!action){
+      // チェック・カテゴリ以外の場所をタップしたら名前の編集
+      if(e.target.closest('select')) return;
+      if(li.classList.contains('removing') || removingIds.has(id)) return;
+      if(Date.now() - lastSwipeAt < 400) return;
+      openEditSheet(id);
+      return;
+    }
     if(action === 'delete'){
       deleteItem(id);
     } else if(action === 'toggle'){
@@ -971,6 +1034,44 @@
       if(it && !removingIds.has(id)) showUndo(it, '買ったよ');
       completeItem(id);
     }
+  });
+
+  // 名前の編集シート
+  const editSheet = document.createElement('div');
+  editSheet.className = 'edit-sheet';
+  editSheet.innerHTML = '<div class="edit-card"><p class="edit-title">名前を直す</p><input type="text" id="editInput" autocomplete="off" enterkeyhint="done"><div class="edit-actions"><button type="button" class="edit-cancel">やめる</button><button type="button" class="edit-save">保存</button></div></div>';
+  document.body.appendChild(editSheet);
+  const editInput = editSheet.querySelector('#editInput');
+  let editingId = null;
+  function openEditSheet(id){
+    const it = items.find(i => i.id === id);
+    if(!it) return;
+    editingId = id;
+    editInput.value = it.name;
+    editSheet.classList.add('show');
+    editInput.focus();
+    try{ editInput.setSelectionRange(editInput.value.length, editInput.value.length); }catch(e){}
+  }
+  function closeEditSheet(){
+    editingId = null;
+    editSheet.classList.remove('show');
+    editInput.blur();
+  }
+  function saveEdit(){
+    const id = editingId;
+    const name = editInput.value.trim();
+    closeEditSheet();
+    if(!id || !name) return; // 空にしたときは何もしない（消すのはスワイプ）
+    const it = items.find(i => i.id === id);
+    if(!it || it.name === name) return;
+    renameItem(id, name);
+  }
+  editSheet.querySelector('.edit-save').addEventListener('click', saveEdit);
+  editSheet.querySelector('.edit-cancel').addEventListener('click', closeEditSheet);
+  editSheet.addEventListener('click', (e)=>{ if(e.target === editSheet) closeEditSheet(); });
+  editInput.addEventListener('keydown', (e)=>{
+    if(e.key === 'Enter' && !e.isComposing){ e.preventDefault(); saveEdit(); }
+    else if(e.key === 'Escape'){ closeEditSheet(); }
   });
 
   listEl.addEventListener('change', (e)=>{
@@ -1050,7 +1151,7 @@
   // ============== 古い版を開いたままにしない ==============
   // 更新するたびに APP_VERSION を上げる（CLAUDE.md 参照）。画面には何も出さない。
   // 公開中のページの APP_VERSION と違えば、操作中でないときに黙って新しい版へ切り替える。
-  const APP_VERSION = '2026.12.09-1';
+  const APP_VERSION = '2026.12.09-2';
   (function keepLatestVersion(){
     // 切り替えのために付けた ?v= をアドレスから外す
     try{
@@ -1063,6 +1164,7 @@
 
     function busy(){
       if(itemInput.value.trim()) return true;                 // 入力中
+      if(editingId) return true;                              // 名前の編集中
       if(removingIds.size > 0) return true;                   // 完了の動きの途中
       if(undoItem) return true;                               // 「元に戻す」を押せる間
       if(document.querySelector('li.item.swiping')) return true; // スワイプ中
