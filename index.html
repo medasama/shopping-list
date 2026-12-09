@@ -1046,6 +1046,56 @@
   window.addEventListener('appinstalled', ()=>{
     installBanner.style.display = 'none';
   });
+
+  // ============== 古い版を開いたままにしない ==============
+  // 更新するたびに APP_VERSION を上げる（CLAUDE.md 参照）。画面には何も出さない。
+  // 公開中のページの APP_VERSION と違えば、操作中でないときに黙って新しい版へ切り替える。
+  const APP_VERSION = '2026.12.09-1';
+  (function keepLatestVersion(){
+    // 切り替えのために付けた ?v= をアドレスから外す
+    try{
+      const u = new URL(location.href);
+      if(u.searchParams.has('v')){ u.searchParams.delete('v'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
+    }catch(e){}
+
+    const TRIED_KEY = 'shopping_reload_tried';
+    let checking = false, lastCheck = 0;
+
+    function busy(){
+      if(itemInput.value.trim()) return true;                 // 入力中
+      if(removingIds.size > 0) return true;                   // 完了の動きの途中
+      if(undoItem) return true;                               // 「元に戻す」を押せる間
+      if(document.querySelector('li.item.swiping')) return true; // スワイプ中
+      return false;
+    }
+
+    async function checkForUpdate(force){
+      if(checking || document.hidden) return;
+      if(!force && Date.now() - lastCheck < 20000) return;
+      checking = true; lastCheck = Date.now();
+      try{
+        const res = await fetch(location.pathname + '?vcheck=' + Date.now(), { cache: 'no-store' });
+        if(!res.ok) return;
+        const m = (await res.text()).match(/const APP_VERSION = '([^']+)'/);
+        const latest = m && m[1];
+        if(!latest || latest === APP_VERSION) return;
+        // 同じ版への切り替えは1回だけ試す（配信側のキャッシュで古いページが返り、切り替えが繰り返されるのを防ぐ）
+        let tried = null;
+        try{ tried = sessionStorage.getItem(TRIED_KEY); }catch(e){}
+        if(tried === latest) return;
+        if(busy()) return; // 次の確認でやり直す
+        try{ sessionStorage.setItem(TRIED_KEY, latest); }catch(e){}
+        location.replace(location.pathname + '?v=' + encodeURIComponent(latest));
+      }catch(e){ /* 通信できない時は何もしない */ }
+      finally{ checking = false; }
+    }
+
+    document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) checkForUpdate(true); });
+    window.addEventListener('focus', ()=> checkForUpdate(false));
+    window.addEventListener('pageshow', (e)=>{ if(e.persisted) checkForUpdate(true); });
+    setInterval(()=> checkForUpdate(false), 3 * 60 * 1000);
+    setTimeout(()=> checkForUpdate(true), 3000);
+  })();
 </script>
 </body>
 </html>
