@@ -1151,7 +1151,7 @@
   // ============== 古い版を開いたままにしない ==============
   // 更新するたびに APP_VERSION を上げる（CLAUDE.md 参照）。画面には何も出さない。
   // 公開中のページの APP_VERSION と違えば、操作中でないときに黙って新しい版へ切り替える。
-  const APP_VERSION = '2026.12.09-2';
+  const APP_VERSION = '2026.12.09-3';
   (function keepLatestVersion(){
     // 切り替えのために付けた ?v= をアドレスから外す
     try{
@@ -1160,15 +1160,36 @@
     }catch(e){}
 
     const TRIED_KEY = 'shopping_reload_tried';
+    const DRAFT_KEY = 'shopping_reload_draft';
     let checking = false, lastCheck = 0;
+    let pendingVersion = null; // 新しい版を見つけたが、操作中で切り替えを待っている版
 
+    // 切り替える前に入力欄に書きかけていた文字を、切り替えのあとに戻す
+    try{
+      const raw = sessionStorage.getItem(DRAFT_KEY);
+      if(raw){
+        sessionStorage.removeItem(DRAFT_KEY);
+        const d = JSON.parse(raw);
+        if(d && d.text && !itemInput.value) itemInput.value = d.text;
+        if(d && d.category && CATEGORIES.includes(d.category)) categorySelect.value = d.category;
+      }
+    }catch(e){}
+
+    // 切り替えると困る操作の途中か（入力欄の書きかけは持ち越すので含めない）
     function busy(){
-      if(itemInput.value.trim()) return true;                 // 入力中
-      if(editingId) return true;                              // 名前の編集中
-      if(removingIds.size > 0) return true;                   // 完了の動きの途中
-      if(undoItem) return true;                               // 「元に戻す」を押せる間
-      if(document.querySelector('li.item.swiping')) return true; // スワイプ中
+      if(editingId) return true;                                  // 名前の編集中
+      if(removingIds.size > 0) return true;                       // 完了の動きの途中
+      if(document.querySelector('li.item.swiping')) return true;  // スワイプ中
+      try{ if(pendingAdds > 0 || pendingEdits > 0) return true; }catch(e){} // 同期版：保存の通信中
       return false;
+    }
+
+    function switchTo(latest){
+      try{
+        if(itemInput.value.trim()) sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ text: itemInput.value, category: categorySelect.value }));
+        sessionStorage.setItem(TRIED_KEY, latest);
+      }catch(e){}
+      location.replace(location.pathname + '?v=' + encodeURIComponent(latest));
     }
 
     async function checkForUpdate(force){
@@ -1185,14 +1206,19 @@
         let tried = null;
         try{ tried = sessionStorage.getItem(TRIED_KEY); }catch(e){}
         if(tried === latest) return;
-        if(busy()) return; // 次の確認でやり直す
-        try{ sessionStorage.setItem(TRIED_KEY, latest); }catch(e){}
-        location.replace(location.pathname + '?v=' + encodeURIComponent(latest));
+        pendingVersion = latest;
+        // 画面を見ている間は、文字を打っている間・「元に戻す」を押せる間も待つ。操作中なら、閉じた（裏に回した）ときに切り替える
+        if(busy() || undoItem || document.activeElement === itemInput) return;
+        switchTo(latest);
       }catch(e){ /* 通信できない時は何もしない */ }
       finally{ checking = false; }
     }
 
-    document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) checkForUpdate(true); });
+    document.addEventListener('visibilitychange', ()=>{
+      if(!document.hidden){ checkForUpdate(true); return; }
+      // アプリを閉じた・裏に回したとき：待っていた新しい版があれば、見えないうちに切り替える
+      if(pendingVersion && !busy()) switchTo(pendingVersion);
+    });
     window.addEventListener('focus', ()=> checkForUpdate(false));
     window.addEventListener('pageshow', (e)=>{ if(e.persisted) checkForUpdate(true); });
     setInterval(()=> checkForUpdate(false), 3 * 60 * 1000);
