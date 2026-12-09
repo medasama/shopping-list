@@ -337,6 +337,65 @@
     70%{ opacity:0.9; }
     100%{ opacity:0; transform:translate(var(--bx,0px), var(--by,-30px)) scale(1.5); }
   }
+  /* 入力中の候補（前に買ったもの） */
+  .suggest{ display:none; margin-top:9px; }
+  .suggest.show{ display:block; }
+  .suggest-label{ font-size:12px; color:var(--ink-soft); margin:0 2px 6px; }
+  .suggest-chips{ display:flex; gap:6px; overflow-x:auto; padding:2px 0 3px; }
+  .suggest-chips::-webkit-scrollbar{ display:none; }
+  .sg-chip{
+    flex:0 0 auto;
+    position:relative;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    padding:7px 13px 7px 10px;
+    border-radius:999px;
+    background:#fff;
+    border:1px solid var(--line);
+    box-shadow:0 2px 0 rgba(31,108,128,0.10);
+    font-size:15px;
+    color:var(--ink);
+    cursor:pointer;
+    user-select:none;
+    -webkit-user-select:none;
+    -webkit-touch-callout:none;
+  }
+  .sg-chip:active{ transform:translateY(1px); box-shadow:none; }
+  .sg-dot{ width:9px; height:9px; border-radius:50%; background:#3fb0c9; flex:0 0 auto; }
+  .sg-chip[data-cat="日用品"] .sg-dot{ background:#f2c14e; }
+  .sg-chip[data-cat="その他"] .sg-dot{ background:#f08fa8; }
+  .sg-chip em{ font-style:normal; font-weight:700; color:var(--accent-dark); }
+  .sg-chip.picked{ animation:sg-pick-kf 0.35s ease; }
+  @keyframes sg-pick-kf{
+    0%{ transform:scale(1); }
+    40%{ transform:scale(1.15) translateY(-4px); background:var(--accent-soft); }
+    100%{ transform:scale(1); }
+  }
+  .sg-chip.del-mode{ animation:sg-wiggle-kf 0.3s ease-in-out infinite; padding-right:34px; }
+  @keyframes sg-wiggle-kf{
+    0%,100%{ transform:rotate(-2deg); }
+    50%{ transform:rotate(2deg); }
+  }
+  .sg-del{
+    display:none;
+    position:absolute;
+    right:4px;
+    top:50%;
+    width:24px;
+    height:24px;
+    margin-top:-12px;
+    border:none;
+    border-radius:50%;
+    background:var(--danger);
+    color:#fff;
+    font-size:13px;
+    font-weight:700;
+    line-height:24px;
+    padding:0;
+    cursor:pointer;
+  }
+  .sg-chip.del-mode .sg-del{ display:block; }
   /* 品目をタップして名前を直す */
   li.item:not(.removing) .item-name{ cursor:pointer; }
   .edit-sheet{
@@ -717,6 +776,10 @@
       <select id="categorySelect"></select>
       <button id="addBtn">追加</button>
     </div>
+    <div class="suggest" id="suggest">
+      <div class="suggest-label">前に買ったもの（長押しで候補から消せます）</div>
+      <div class="suggest-chips" id="suggestChips"></div>
+    </div>
   </div>
 
   <div class="category-tabs" id="categoryTabs"></div>
@@ -845,7 +908,7 @@
     undoItem = null;
   }
   function showUndo(it, verb){
-    undoItem = { name: it.name, category: it.category };
+    undoItem = { name: it.name, category: it.category, verb };
     undoToast.querySelector('.undo-msg').textContent = '「' + it.name + '」を' + verb;
     undoToast.classList.add('show');
     clearTimeout(undoTimer);
@@ -854,7 +917,9 @@
   undoToast.querySelector('.undo-btn').addEventListener('click', ()=>{
     const it = undoItem;
     hideUndo();
-    if(it) addItem(it.name, it.category);
+    if(!it) return;
+    if(it.verb === '買ったよ') historyUnbuy(it.name);
+    addItem(it.name, it.category);
   });
 
   function popBubbles(rect){
@@ -931,7 +996,7 @@
         popBubbles(rect);
         markSwipeDone();
         setTimeout(()=>{
-          if(it) showUndo(it, '消したよ');
+          if(it){ showUndo(it, '消したよ'); historyForgetIfUnbought(it.name); }
           deleteItem(id);
         }, 200);
       } else {
@@ -1031,7 +1096,7 @@
       deleteItem(id);
     } else if(action === 'toggle'){
       const it = items.find(i => i.id === id);
-      if(it && !removingIds.has(id)) showUndo(it, '買ったよ');
+      if(it && !removingIds.has(id)){ showUndo(it, '買ったよ'); historyBuy(it); }
       completeItem(id);
     }
   });
@@ -1086,7 +1151,9 @@
 
   addBtn.addEventListener('click', ()=>{
     const value = itemInput.value;
+    historyNoteTyped(value, categorySelect.value);
     itemInput.value = '';
+    resetSuggest();
     itemInput.focus();
     addItem(value, categorySelect.value).then(ok => {
       if(!ok && !itemInput.value) itemInput.value = value;
@@ -1096,11 +1163,163 @@
   itemInput.addEventListener('keydown', (e)=>{
     if(e.key === 'Enter'){
       const value = itemInput.value;
+      historyNoteTyped(value, categorySelect.value);
       itemInput.value = '';
+      resetSuggest();
       addItem(value, categorySelect.value).then(ok => {
         if(!ok && !itemInput.value) itemInput.value = value;
       });
     }
+  });
+
+  // ============== 入力中の候補（前に買ったもの） ==============
+  // 履歴はこの端末の中だけに保存する（Supabaseには送らない）。品目のデータの形は変えない。
+  // { name, category, reading（打ったときのかな）, count（買った回数）, last（最後に使った日時） }
+  const HISTORY_KEY = 'shopping_history';
+  const HISTORY_MAX = 200;
+  const suggestEl = document.getElementById('suggest');
+  const suggestChips = document.getElementById('suggestChips');
+
+  function loadHistory(){
+    try{ const a = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; }
+  }
+  function saveHistory(list){
+    list.sort((a, b) => (b.last || '').localeCompare(a.last || ''));
+    try{ localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, HISTORY_MAX))); }catch(e){}
+  }
+  function toKata(str){
+    return String(str || '').replace(/[\u3041-\u3096]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60));
+  }
+  function normalize(str){
+    return toKata(String(str || '').normalize('NFKC').toLowerCase().replace(/\s+/g, ''));
+  }
+
+  // 漢字に変換する前に打ったかなを覚えておき、「ぎゅ」で「牛乳」が出るようにする
+  let readingParts = [];
+  let lastKana = '';
+  itemInput.addEventListener('compositionupdate', (e)=>{
+    if(/^[\u3041-\u3096\u30a1-\u30faー]+$/.test(e.data || '')) lastKana = e.data;
+  });
+  itemInput.addEventListener('compositionend', (e)=>{
+    readingParts.push(lastKana || e.data || '');
+    lastKana = '';
+  });
+  function currentReading(name){
+    const r = readingParts.join('');
+    // 変換を使わずに打った・貼り付けたときは、名前そのものをかなとして扱う
+    return /^[\u3041-\u3096\u30a1-\u30faー]+$/.test(r) ? r : (/^[\u3041-\u3096\u30a1-\u30faー]+$/.test(name) ? name : '');
+  }
+
+  function historyNoteTyped(value, category){
+    const name = String(value || '').trim();
+    if(!name) return;
+    const list = loadHistory();
+    let h = list.find(x => x.name === name);
+    const reading = currentReading(name);
+    if(!h){ h = { name, category: category || '食品', reading, count: 0 }; list.push(h); }
+    else{
+      if(category) h.category = category;
+      if(reading && !h.reading) h.reading = reading;
+    }
+    h.last = new Date().toISOString();
+    saveHistory(list);
+  }
+  function historyBuy(it){
+    const list = loadHistory();
+    let h = list.find(x => x.name === it.name);
+    if(!h){ h = { name: it.name, category: it.category, reading: '', count: 0 }; list.push(h); }
+    h.category = it.category || h.category;
+    h.count = (h.count || 0) + 1;
+    h.last = new Date().toISOString();
+    saveHistory(list);
+  }
+  function historyUnbuy(name){
+    const list = loadHistory();
+    const h = list.find(x => x.name === name);
+    if(h && h.count > 0){ h.count--; saveHistory(list); }
+  }
+  // 一度も買っていないものをスワイプで消したときは、打ち間違いとみなして候補からも消す
+  function historyForgetIfUnbought(name){
+    const list = loadHistory();
+    const i = list.findIndex(x => x.name === name && !(x.count > 0));
+    if(i !== -1){ list.splice(i, 1); saveHistory(list); }
+  }
+  function historyRemove(name){
+    saveHistory(loadHistory().filter(x => x.name !== name));
+  }
+
+  function renderSuggest(){
+    const q = normalize(itemInput.value);
+    if(!q){ suggestEl.classList.remove('show'); suggestChips.innerHTML = ''; return; }
+    const inList = new Set(items.map(i => i.name));
+    const hits = loadHistory()
+      .filter(h => !inList.has(h.name))
+      .map(h => {
+        const n = normalize(h.name), r = normalize(h.reading);
+        let score = -1;
+        if(n.startsWith(q) || (r && r.startsWith(q))) score = 2;
+        else if(n.includes(q) || (r && r.includes(q))) score = 1;
+        return { h, score };
+      })
+      .filter(x => x.score >= 0 && normalize(x.h.name) !== q)
+      .sort((a, b) => b.score - a.score || (b.h.count || 0) - (a.h.count || 0) || (b.h.last || '').localeCompare(a.h.last || ''))
+      .slice(0, 5);
+    if(hits.length === 0){ suggestEl.classList.remove('show'); suggestChips.innerHTML = ''; return; }
+    const raw = itemInput.value.trim();
+    suggestChips.innerHTML = hits.map(({ h }) => {
+      let label = escapeHtml(h.name);
+      const i = raw ? h.name.indexOf(raw) : -1;
+      if(i !== -1) label = escapeHtml(h.name.slice(0, i)) + '<em>' + escapeHtml(h.name.slice(i, i + raw.length)) + '</em>' + escapeHtml(h.name.slice(i + raw.length));
+      return `<div class="sg-chip" data-name="${escapeHtml(h.name)}" data-cat="${escapeHtml(h.category || '')}"><span class="sg-dot"></span>${label}<button type="button" class="sg-del" aria-label="候補から消す">✕</button></div>`;
+    }).join('');
+    suggestEl.classList.add('show');
+  }
+  function resetSuggest(){
+    readingParts = [];
+    lastKana = '';
+    suggestEl.classList.remove('show');
+    suggestChips.innerHTML = '';
+  }
+  itemInput.addEventListener('input', ()=>{
+    if(!itemInput.value) readingParts = [];
+    renderSuggest();
+  });
+
+  // 候補のタップ：前回のカテゴリのまま追加。長押し：揺れて✕が出て、候補から消せる
+  let sgPressTimer = null, sgLongPressed = false;
+  suggestChips.addEventListener('pointerdown', (e)=>{
+    const chip = e.target.closest('.sg-chip');
+    if(!chip || e.target.closest('.sg-del')) return;
+    e.preventDefault(); // キーボードを閉じない
+    sgLongPressed = false;
+    clearTimeout(sgPressTimer);
+    sgPressTimer = setTimeout(()=>{
+      sgLongPressed = true;
+      suggestChips.querySelectorAll('.sg-chip.del-mode').forEach(c => c.classList.remove('del-mode'));
+      chip.classList.add('del-mode');
+    }, 500);
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => suggestChips.addEventListener(t, ()=> clearTimeout(sgPressTimer)));
+  suggestChips.addEventListener('contextmenu', (e)=> e.preventDefault());
+  suggestChips.addEventListener('click', (e)=>{
+    const chip = e.target.closest('.sg-chip');
+    if(!chip) return;
+    if(e.target.closest('.sg-del')){
+      historyRemove(chip.dataset.name);
+      renderSuggest();
+      return;
+    }
+    if(sgLongPressed){ sgLongPressed = false; return; }
+    if(chip.classList.contains('del-mode')){ chip.classList.remove('del-mode'); return; }
+    const name = chip.dataset.name;
+    const category = CATEGORIES.includes(chip.dataset.cat) ? chip.dataset.cat : categorySelect.value;
+    chip.classList.add('picked');
+    const list = loadHistory();
+    const h = list.find(x => x.name === name);
+    if(h){ h.last = new Date().toISOString(); saveHistory(list); }
+    itemInput.value = '';
+    resetSuggest();
+    addItem(name, category);
   });
 
   async function init(){
@@ -1151,7 +1370,7 @@
   // ============== 古い版を開いたままにしない ==============
   // 更新するたびに APP_VERSION を上げる（CLAUDE.md 参照）。画面には何も出さない。
   // 公開中のページの APP_VERSION と違えば、操作中でないときに黙って新しい版へ切り替える。
-  const APP_VERSION = '2026.12.09-3';
+  const APP_VERSION = '2026.12.09-4';
   (function keepLatestVersion(){
     // 切り替えのために付けた ?v= をアドレスから外す
     try{
