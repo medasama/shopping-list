@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shopping-list-v21';
+const CACHE_NAME = 'shopping-list-v22';
 const STATIC_ASSETS = [
   './manifest.json',
   './icons/icon-192.png',
@@ -34,6 +34,9 @@ self.addEventListener('fetch', (event) => {
   // Supabase など他オリジンへの通信は触らない。品目リストをキャッシュすると、
   // 削除・追加が反映されず古いリストが返り続けるため。
   if (new URL(event.request.url).origin !== self.location.origin) return;
+
+  // 新しい版があるかの確認（?vcheck=）は毎回ネットワークへ。キャッシュに溜めない。
+  if (new URL(event.request.url).searchParams.has('vcheck')) return;
 
   // ページ本体（ナビゲーション）は常にネットワークから直接取得する。
   // リダイレクトを含むレスポンスをキャッシュ経由で返すと、
