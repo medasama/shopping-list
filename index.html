@@ -28,6 +28,8 @@
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   html,body{height:100%;}
+  /* スワイプ中の✕が画面の外にはみ出しても、ページが横に動かないように（hidden だと見出しの sticky が効かなくなるため clip） */
+  html,body{ overflow-x:clip; }
   body{
     margin:0;
     font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
@@ -815,6 +817,7 @@
   let justAddedId = null;
   const removingIds = new Set();
   let lastSwipeAt = 0;
+  let swipeActive = false, renderDeferred = false;
 
   const listEl = document.getElementById('list');
   const emptyMsg = document.getElementById('emptyMsg');
@@ -852,6 +855,8 @@
   }
 
   function render(){
+    // スワイプ中にリストを作り直すと、指で動かしているカードが差し替わって止まる・飛ぶので、終わるまで待つ
+    if(swipeActive){ renderDeferred = true; return; }
     renderCategoryTabs();
     const filtered = activeCategory === 'すべて'
       ? items
@@ -940,71 +945,133 @@
 
   // 左へスワイプして消す。縦スクロールとは区別し、チェックの上では始めない
   function setupSwipeDelete(){
-    const THRESHOLD = 100;
-    let li = null, pid = null, startX = 0, startY = 0, dx = 0, decided = false, dragging = false;
+    const THRESHOLD = 100;     // この距離まで左へ動かしたら消す
+    const FLICK_MIN = 40;      // 素早く払ったときは、この距離からでも消す
+    const FLICK_SPEED = 0.5;   // px/ms（素早く払ったとみなす速さ）
+    const GAP = 11;            // ul.list の gap と同じ値
+    let li = null, startX = 0, startY = 0, dx = 0, decided = false, dragging = false;
+    let samples = [];          // 速さを出すための直近の位置
+    let mousePid = null;
 
-    function resetCard(el){
-      el.style.transition = 'transform 0.2s ease';
-      el.style.transform = '';
-      el.classList.remove('swiping', 'armed');
-      el.style.removeProperty('--swipe');
-      setTimeout(()=>{ el.style.transition = ''; }, 220);
+    function endSwipeState(){
+      swipeActive = false;
+      if(renderDeferred){ renderDeferred = false; render(); }
     }
 
-    listEl.addEventListener('pointerdown', (e)=>{
-      const target = e.target.closest('li.item');
-      if(!target || target.classList.contains('removing')) return;
-      if(e.target.closest('.checkbox')) return; // カテゴリの上からでもスワイプできる（左スワイプは右側から始めることが多いため）
-      if(e.pointerType === 'mouse' && e.button !== 0) return;
-      li = target; pid = e.pointerId;
-      startX = e.clientX; startY = e.clientY;
-      dx = 0; decided = false; dragging = false;
-    });
+    function resetCard(el){
+      el.style.transition = 'transform 0.22s cubic-bezier(.2,.8,.3,1)';
+      el.style.transform = '';
+      el.classList.remove('armed');
+      el.style.setProperty('--swipe', 0);
+      setTimeout(()=>{
+        el.style.transition = '';
+        el.classList.remove('swiping');
+        el.style.removeProperty('--swipe');
+        endSwipeState();
+      }, 230);
+    }
 
-    listEl.addEventListener('pointermove', (e)=>{
-      if(!li || e.pointerId !== pid) return;
-      const mx = e.clientX - startX;
-      const my = e.clientY - startY;
+    function start(target, x, y){
+      if(!target || target.classList.contains('removing')) return false;
+      li = target;
+      startX = x; startY = y;
+      dx = 0; decided = false; dragging = false;
+      samples = [{ x, t: performance.now() }];
+      return true;
+    }
+
+    // 戻り値：横のスワイプとして扱っているか（true なら画面のスクロールを止める）
+    function move(x, y){
+      if(!li) return false;
+      const mx = x - startX, my = y - startY;
       if(!decided){
-        if(Math.abs(mx) < 8 && Math.abs(my) < 8) return;
+        if(Math.abs(mx) < 8 && Math.abs(my) < 8) return false;
         decided = true;
-        if(Math.abs(my) > Math.abs(mx)){ li = null; return; }
+        if(Math.abs(my) > Math.abs(mx)){ li = null; return false; } // 縦はスクロールに任せる
         dragging = true;
+        swipeActive = true;
+        li.style.transition = 'none'; // 直前に戻した動きが残っていても、指にぴったり付いてくるように
         li.classList.add('swiping');
-        try{ li.setPointerCapture(pid); }catch(err){}
       }
-      if(!dragging) return;
-      dx = Math.max(0, -mx); // 左へ動かした距離
-      li.style.transform = 'translateX(' + (-dx) + 'px)';
+      if(!dragging) return false;
+      // 右へ動かしたときは少しだけ動いて止まる（引っぱり感）
+      dx = mx < 0 ? -mx : 0;
+      const shown = mx < 0 ? mx : Math.min(mx * 0.15, 12);
+      li.style.transform = 'translateX(' + shown + 'px)';
       li.style.setProperty('--swipe', Math.min(1, dx / THRESHOLD));
       li.classList.toggle('armed', dx >= THRESHOLD);
-    });
+      const t = performance.now();
+      samples.push({ x, t });
+      while(samples.length > 2 && t - samples[0].t > 100) samples.shift();
+      return true;
+    }
 
-    function finish(e, cancelled){
-      if(!li || e.pointerId !== pid) return;
+    function end(cancelled){
+      if(!li) return;
       const el = li, wasDragging = dragging;
       li = null; dragging = false;
       if(!wasDragging) return;
       lastSwipeAt = Date.now(); // スワイプ直後のタップで編集が開かないように
-      if(!cancelled && dx >= THRESHOLD){
-        const id = el.dataset.id;
-        const it = items.find(i => i.id === id);
-        const rect = el.getBoundingClientRect();
-        el.style.transition = 'transform 0.22s ease, opacity 0.22s ease';
-        el.style.transform = 'translateX(-110%)';
-        el.style.opacity = '0';
-        popBubbles(rect);
-        markSwipeDone();
-        setTimeout(()=>{
-          if(it){ showUndo(it, '消したよ'); historyForgetIfUnbought(it.name); }
-          deleteItem(id);
-        }, 200);
-      } else {
-        resetCard(el);
-      }
+      const first = samples[0], last = samples[samples.length - 1];
+      const speed = (first && last && last.t > first.t) ? (first.x - last.x) / (last.t - first.t) : 0; // 左向きが正
+      const shouldDelete = !cancelled && (dx >= THRESHOLD || (dx >= FLICK_MIN && speed >= FLICK_SPEED));
+      if(!shouldDelete){ resetCard(el); return; }
+
+      const id = el.dataset.id;
+      const it = items.find(i => i.id === id);
+      const rect = el.getBoundingClientRect();
+      popBubbles(rect);
+      markSwipeDone();
+      // 1. 左へすっと抜ける → 2. 下の品目が滑らかに詰まる → 3. 消す
+      el.style.transition = 'transform 0.2s ease-in, opacity 0.2s ease-in';
+      el.style.transform = 'translateX(-110%)';
+      el.style.opacity = '0';
+      setTimeout(()=>{
+        el.style.height = el.offsetHeight + 'px';
+        el.style.overflow = 'hidden';
+        void el.offsetHeight;
+        el.style.transition = 'height 0.2s ease, margin 0.2s ease, padding 0.2s ease, border-width 0.2s ease';
+        el.style.height = '0px';
+        el.style.paddingTop = '0px';
+        el.style.paddingBottom = '0px';
+        el.style.borderWidth = '0px';
+        el.style.marginBottom = (-GAP) + 'px';
+      }, 190);
+      setTimeout(()=>{
+        swipeActive = false;
+        renderDeferred = false;
+        if(it){ showUndo(it, '消したよ'); historyForgetIfUnbought(it.name); }
+        deleteItem(id); // ここで作り直される
+      }, 400);
     }
-    listEl.addEventListener('pointerup', (e)=> finish(e, false));
-    listEl.addEventListener('pointercancel', (e)=> finish(e, true));
+
+    // スマホ：タッチイベントで扱う（横と決まったら preventDefault で縦スクロールを止め、途中で切られないようにする）
+    listEl.addEventListener('touchstart', (e)=>{
+      if(e.touches.length !== 1){ if(li) end(true); return; }
+      if(e.target.closest('.checkbox')) return; // カテゴリの上からでもスワイプできる（左スワイプは右側から始めることが多いため）
+      const t = e.touches[0];
+      start(e.target.closest('li.item'), t.clientX, t.clientY);
+    }, { passive: true });
+    listEl.addEventListener('touchmove', (e)=>{
+      if(!li) return;
+      const t = e.touches[0];
+      if(move(t.clientX, t.clientY) && e.cancelable) e.preventDefault();
+    }, { passive: false });
+    listEl.addEventListener('touchend', ()=> end(false));
+    listEl.addEventListener('touchcancel', ()=> end(true));
+
+    // パソコン：マウスはポインターイベントで扱う
+    listEl.addEventListener('pointerdown', (e)=>{
+      if(e.pointerType !== 'mouse' || e.button !== 0) return;
+      if(e.target.closest('.checkbox')) return;
+      if(start(e.target.closest('li.item'), e.clientX, e.clientY)) mousePid = e.pointerId;
+    });
+    listEl.addEventListener('pointermove', (e)=>{
+      if(e.pointerType !== 'mouse' || e.pointerId !== mousePid || !li) return;
+      if(move(e.clientX, e.clientY) && li){ try{ li.setPointerCapture(e.pointerId); }catch(err){} }
+    });
+    listEl.addEventListener('pointerup', (e)=>{ if(e.pointerType === 'mouse' && e.pointerId === mousePid){ mousePid = null; end(false); } });
+    listEl.addEventListener('pointercancel', (e)=>{ if(e.pointerType === 'mouse' && e.pointerId === mousePid){ mousePid = null; end(true); } });
   }
 
   function updateCornerFishVisibility(){
@@ -1370,7 +1437,7 @@
   // ============== 古い版を開いたままにしない ==============
   // 更新するたびに APP_VERSION を上げる（CLAUDE.md 参照）。画面には何も出さない。
   // 公開中のページの APP_VERSION と違えば、操作中でないときに黙って新しい版へ切り替える。
-  const APP_VERSION = '2026.12.09-4';
+  const APP_VERSION = '2026.12.10-1';
   (function keepLatestVersion(){
     // 切り替えのために付けた ?v= をアドレスから外す
     try{
