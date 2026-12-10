@@ -32,7 +32,7 @@
   html,body{ overflow-x:clip; }
   body{
     margin:0;
-    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+    font-family:"Hiragino Maru Gothic ProN","Zen Maru Gothic","BIZ UDPGothic",-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;
     background:var(--bg-deep);
     color:var(--ink);
     padding-bottom:env(safe-area-inset-bottom);
@@ -483,6 +483,51 @@
     animation:item-remove-kf 0.5s ease forwards;
     pointer-events:none;
   }
+  /* 済にしたカード：光がさっと走り、丸が金色にふくらむ */
+  li.item.removing{ overflow:hidden; }
+  li.item.removing::after{
+    content:"";
+    position:absolute;
+    top:0; bottom:0;
+    left:-60%;
+    width:50%;
+    background:linear-gradient(100deg, transparent, rgba(255,255,255,0.95), transparent);
+    animation:shine-kf 0.45s ease-out forwards;
+    pointer-events:none;
+  }
+  @keyframes shine-kf{ to{ left:120%; } }
+  li.item.removing .checkbox{ animation:check-gold-kf 0.45s ease forwards; }
+  @keyframes check-gold-kf{
+    0%{ transform:scale(1); }
+    35%{ transform:scale(1.45); background:#f6c445; border-color:#f6c445; box-shadow:0 0 0 6px rgba(246,196,69,0.35); }
+    100%{ transform:scale(1.1); background:#f6c445; border-color:#f6c445; }
+  }
+  /* 済の演出（紙吹雪・めだか・ひとこと）。画面に重ねて出す */
+  .fx{ position:fixed; left:0; top:0; z-index:9997; pointer-events:none; will-change:transform, opacity; }
+  .fx-dot{ width:9px; height:9px; border-radius:50%; }
+  .fx-rect{ width:8px; height:13px; border-radius:2px; }
+  .fx-star{ font-size:18px; line-height:1; color:#f6c445; text-shadow:0 0 6px rgba(255,255,255,0.9); }
+  .fx-ring{ width:24px; height:24px; border-radius:50%; border:3px solid rgba(255,255,255,0.95); box-shadow:0 0 0 2px rgba(47,150,172,0.35); }
+  .fx-word{
+    font-family:"Hiragino Maru Gothic ProN","Zen Maru Gothic",sans-serif;
+    font-weight:800;
+    font-size:20px;
+    color:#fff;
+    white-space:nowrap;
+    -webkit-text-stroke:5px #1f6c80;
+    paint-order:stroke fill;
+    text-shadow:0 3px 0 rgba(0,0,0,0.15);
+  }
+  .fx-big-word{ font-size:34px; -webkit-text-stroke:7px #e0794a; }
+  .fx-fish{ width:72px; height:auto; }
+  /* 追加した行をふわっと光らせる */
+  li.item.just-added{ animation:just-added-kf 1.8s ease-out; }
+  @keyframes just-added-kf{
+    0%,100%{ box-shadow:inset 5px 0 0 var(--cat), 0 0 0 0 rgba(47,150,172,0); }
+    15%,55%{ box-shadow:inset 5px 0 0 var(--cat), 0 0 0 6px rgba(47,150,172,0.35); }
+  }
+  /* お知らせを運んでくるめだか */
+  .toast-fish{ position:fixed; left:0; top:0; z-index:10000; width:58px; height:auto; pointer-events:none; }
   @keyframes item-remove-kf{
     0%{ transform:scale(1) translateX(0); opacity:1; }
     40%{ transform:scale(1.02) translateX(0); opacity:1; background-color:var(--accent-soft); }
@@ -884,7 +929,9 @@
         </li>
       `;
       }).join('');
+      const addedId = justAddedId;
       justAddedId = null;
+      if(addedId) requestAnimationFrame(()=> showJustAdded(addedId));
     }
 
     swipeHintEl.style.display = (filtered.length > 0 && !swipeHintDone()) ? 'block' : 'none';
@@ -911,11 +958,13 @@
   function hideUndo(){
     undoToast.classList.remove('show');
     undoItem = null;
+    toastFishAway();
   }
   function showUndo(it, verb){
     undoItem = { name: it.name, category: it.category, verb };
     undoToast.querySelector('.undo-msg').textContent = '「' + it.name + '」を' + verb;
     undoToast.classList.add('show');
+    toastFishBring();
     clearTimeout(undoTimer);
     undoTimer = setTimeout(hideUndo, 5000);
   }
@@ -1163,7 +1212,13 @@
       deleteItem(id);
     } else if(action === 'toggle'){
       const it = items.find(i => i.id === id);
-      if(it && !removingIds.has(id)){ showUndo(it, '買ったよ'); historyBuy(it); }
+      if(it && !removingIds.has(id)){
+        const allDone = items.every(i => i.id === id || removingIds.has(i.id));
+        celebrateCheck(li, allDone);
+        showUndo(it, '買ったよ');
+        historyBuy(it);
+        if(allDone) setTimeout(celebrateAllDone, 550);
+      }
       completeItem(id);
     }
   });
@@ -1434,10 +1489,194 @@
     installBanner.style.display = 'none';
   });
 
+  // ============== 楽しい演出 ==============
+  const FX_COLORS = ['#3fb0c9', '#f2c14e', '#f08fa8', '#8fd694', '#ffffff', '#f6c445'];
+  const CHEER_WORDS = ['買ったよ！', 'やったね！', 'ゲット！', 'えらい！', 'ナイス！', 'かんぺき！'];
+  function rand(a, b){ return a + Math.random() * (b - a); }
+  function fxEl(cls, html){
+    const el = document.createElement('div');
+    el.className = 'fx ' + cls;
+    if(html) el.innerHTML = html;
+    document.body.appendChild(el);
+    return el;
+  }
+  function fxAnimate(el, frames, opt){
+    if(!el.animate){ el.remove(); return; }
+    const a = el.animate(frames, Object.assign({ fill: 'forwards' }, opt));
+    a.onfinish = a.oncancel = ()=> el.remove();
+    return a;
+  }
+  // 中心(x,y)から紙吹雪・星・泡をはじけさせる
+  function burst(x, y, n, power){
+    for(let i = 0; i < n; i++){
+      const kind = Math.random();
+      let el;
+      if(kind < 0.2) el = fxEl('fx-star', '✦');
+      else if(kind < 0.55) el = fxEl('fx-rect');
+      else el = fxEl('fx-dot');
+      if(!el.classList.contains('fx-star')) el.style.background = FX_COLORS[i % FX_COLORS.length];
+      const ang = rand(-Math.PI * 0.95, -Math.PI * 0.05) + (Math.random() < 0.25 ? Math.PI * 0.5 : 0);
+      const dist = rand(50, 120) * power;
+      const tx = Math.cos(ang) * dist, ty = Math.sin(ang) * dist;
+      const rot = rand(-540, 540);
+      fxAnimate(el, [
+        { transform: `translate(${x}px, ${y}px) scale(0.4) rotate(0deg)`, opacity: 1 },
+        { transform: `translate(${x + tx * 0.75}px, ${y + ty * 0.75}px) scale(1.15) rotate(${rot * 0.6}deg)`, opacity: 1, offset: 0.45 },
+        { transform: `translate(${x + tx}px, ${y + ty + 70 * power}px) scale(0.8) rotate(${rot}deg)`, opacity: 0 }
+      ], { duration: rand(750, 1100), easing: 'cubic-bezier(.15,.7,.35,1)' });
+    }
+  }
+  function ripple(x, y){
+    for(let i = 0; i < 2; i++){
+      const el = fxEl('fx-ring');
+      fxAnimate(el, [
+        { transform: `translate(${x - 12}px, ${y - 12}px) scale(0.6)`, opacity: 1 },
+        { transform: `translate(${x - 12}px, ${y - 12}px) scale(${3.2 + i * 1.4})`, opacity: 0 }
+      ], { duration: 600 + i * 150, delay: i * 90, easing: 'ease-out' });
+    }
+  }
+  // 済にしたとき：水しぶきの輪＋紙吹雪＋めだかが跳ねる＋ひとこと
+  function celebrateCheck(li, allDone){
+    const cb = li.querySelector('.checkbox');
+    const r = (cb || li).getBoundingClientRect();
+    const lr = li.getBoundingClientRect();
+    const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    try{ if(navigator.vibrate) navigator.vibrate(18); }catch(e){}
+    ripple(x, y);
+    burst(x, y, allDone ? 26 : 18, 1);
+    // めだかさまがカードからぴょんと跳び出して、右へ弧を描いて水に戻る（絵は左向きなので左右反転して右へ）
+    const fish = document.createElement('img');
+    fish.src = 'characters/medaka-leap.png';
+    fish.alt = '';
+    fish.className = 'fx fx-fish';
+    document.body.appendChild(fish);
+    const FW = 72;
+    const fx0 = x - FW / 2, fy0 = lr.top - 6;
+    const span = Math.min(lr.width * 0.6, 230);
+    const at = (tx, ty, sc, rot) => `translate(${tx}px, ${ty}px) rotate(${rot}deg) scale(${sc}) scaleX(-1)`;
+    fxAnimate(fish, [
+      { transform: at(fx0, fy0 + 24, 0.3, 10), opacity: 0 },
+      { transform: at(fx0 + span * 0.18, fy0 - 46, 1, -5), opacity: 1, offset: 0.25 },
+      { transform: at(fx0 + span * 0.55, fy0 - 82, 1.12, 18), opacity: 1, offset: 0.55 },
+      { transform: at(fx0 + span, fy0 + 12, 0.85, 60), opacity: 0 }
+    ], { duration: 1000, easing: 'ease-in-out' });
+    setTimeout(()=>{ ripple(fx0 + span + FW / 2, lr.top + 8); }, 940);
+    // ひとこと
+    const word = fxEl('fx-word');
+    word.textContent = CHEER_WORDS[Math.floor(Math.random() * CHEER_WORDS.length)];
+    const wx = lr.left + lr.width * 0.42, wy = lr.top - 4;
+    fxAnimate(word, [
+      { transform: `translate(${wx}px, ${wy}px) translate(-50%, 0) scale(0.3) rotate(-8deg)`, opacity: 0 },
+      { transform: `translate(${wx}px, ${wy - 26}px) translate(-50%, 0) scale(1.25) rotate(4deg)`, opacity: 1, offset: 0.25 },
+      { transform: `translate(${wx}px, ${wy - 34}px) translate(-50%, 0) scale(1) rotate(0deg)`, opacity: 1, offset: 0.7 },
+      { transform: `translate(${wx}px, ${wy - 60}px) translate(-50%, 0) scale(0.9)`, opacity: 0 }
+    ], { duration: 1100, easing: 'ease-out' });
+  }
+  // ぜんぶ買えたとき：めだかが画面の真ん中へ大ジャンプ、紙吹雪の雨
+  function celebrateAllDone(){
+    const vw = window.innerWidth, vh = window.innerHeight;
+    // からっぽ表示のめだかと重ならないよう、跳んでいる間は隠して、終わったらふわっと戻す
+    const mascot = document.querySelector('.empty-mascot');
+    if(mascot){
+      mascot.style.transition = 'none';
+      mascot.style.opacity = '0';
+      setTimeout(()=>{
+        mascot.style.transition = 'opacity 0.5s ease';
+        mascot.style.opacity = '';
+        setTimeout(()=>{ mascot.style.transition = ''; }, 550);
+      }, 2700);
+    }
+    const size = Math.min(vw * 0.5, 220);
+    const fish = document.createElement('img');
+    fish.src = 'characters/medaka-jump.png';
+    fish.alt = '';
+    fish.className = 'fx';
+    fish.style.width = size + 'px';
+    document.body.appendChild(fish);
+    const cx = vw / 2 - size / 2, cy = vh * 0.38 - size / 2;
+    const at = (x, y, sc, rot) => `translate(${x}px, ${y}px) scale(${sc}) rotate(${rot}deg)`;
+    fxAnimate(fish, [
+      { transform: at(cx, vh + 20, 0.4, -20), offset: 0 },
+      { transform: at(cx, cy - 60, 1.05, 8), offset: 0.22 },        // ぴょーん
+      { transform: at(cx, cy, 0.95, -4), offset: 0.32 },             // 着地
+      { transform: at(cx, cy - 18, 1.05, 3), offset: 0.42 },         // もう一回小さく跳ねる
+      { transform: at(cx, cy, 1, 0), offset: 0.5 },
+      { transform: at(cx, cy, 1, 0), offset: 0.78 },                 // 見せる
+      { transform: at(cx + vw * 0.3, cy - 120, 0.6, 25), offset: 0.9 },
+      { transform: at(cx + vw * 0.6, vh + 40, 0.3, 60), offset: 1 }  // 跳んで帰る
+    ], { duration: 2600, easing: 'ease-in-out' });
+    const word = fxEl('fx-word fx-big-word');
+    word.textContent = 'ぜんぶ買えた！';
+    const wx = vw / 2, wy = vh * 0.38 + size / 2 + 6;
+    fxAnimate(word, [
+      { transform: `translate(${wx}px, ${wy}px) translate(-50%, 0) scale(0.2)`, opacity: 0 },
+      { transform: `translate(${wx}px, ${wy}px) translate(-50%, 0) scale(1.2) rotate(-3deg)`, opacity: 1, offset: 0.18 },
+      { transform: `translate(${wx}px, ${wy}px) translate(-50%, 0) scale(1) rotate(0deg)`, opacity: 1, offset: 0.3 },
+      { transform: `translate(${wx}px, ${wy}px) translate(-50%, 0) scale(1)`, opacity: 1, offset: 0.8 },
+      { transform: `translate(${wx}px, ${wy + 20}px) translate(-50%, 0) scale(0.9)`, opacity: 0 }
+    ], { duration: 2600, delay: 400, easing: 'ease-out' });
+    setTimeout(()=> burst(vw / 2, vh * 0.38, 40, 1.8), 700);
+    // 紙吹雪の雨
+    for(let i = 0; i < 36; i++){
+      const el = fxEl(Math.random() < 0.5 ? 'fx-rect' : 'fx-dot');
+      el.style.background = FX_COLORS[i % FX_COLORS.length];
+      const x = rand(0, vw), drift = rand(-60, 60), rot = rand(-720, 720);
+      fxAnimate(el, [
+        { transform: `translate(${x}px, -20px) rotate(0deg)`, opacity: 1 },
+        { transform: `translate(${x + drift}px, ${vh + 20}px) rotate(${rot}deg)`, opacity: 0.9 }
+      ], { duration: rand(1800, 3000), delay: rand(300, 1200), easing: 'linear' });
+    }
+    try{ if(navigator.vibrate) navigator.vibrate([20, 60, 30]); }catch(e){}
+  }
+  // 追加した行：見えていなければ見えるところまで動かして、ふわっと光らせる
+  function showJustAdded(id){
+    const el = listEl.querySelector(`li.item[data-id="${CSS.escape(id)}"]`);
+    if(!el) return;
+    const r = el.getBoundingClientRect();
+    if(r.top < 0 || r.bottom > window.innerHeight) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    el.classList.add('just-added');
+    setTimeout(()=> el.classList.remove('just-added'), 1900);
+  }
+  // 「元に戻す」のお知らせを、めだかが右から引っぱって運んでくる
+  let toastFish = null;
+  function toastFishBring(){
+    if(!undoToast.animate) return;
+    if(toastFish){ toastFish.getAnimations().forEach(a => a.cancel()); toastFish.remove(); toastFish = null; }
+    const tr = undoToast.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const W = 58, H = Math.round(W * 150 / 240);
+    const y0 = tr.top + tr.height / 2 - H / 2;
+    const xStop = Math.max(2, tr.left - W + 6);
+    const dist = vw - tr.left + 10;
+    const ease = 'cubic-bezier(.2,.7,.3,1)';
+    undoToast.animate([{ transform: `translate(calc(-50% + ${dist}px), 0)` }, { transform: 'translate(-50%, 0)' }], { duration: 700, easing: ease });
+    const fish = document.createElement('img');
+    fish.src = 'characters/medaka-swim.png';
+    fish.alt = '';
+    fish.className = 'toast-fish';
+    document.body.appendChild(fish);
+    toastFish = fish;
+    fish.animate([
+      { transform: `translate(${vw + 10}px, ${y0}px)` },
+      { transform: `translate(${xStop}px, ${y0}px)`, offset: 0.85 },
+      { transform: `translate(${xStop}px, ${y0 - 4}px)` }
+    ], { duration: 700, easing: ease, fill: 'forwards' });
+  }
+  function toastFishAway(){
+    const fish = toastFish;
+    if(!fish) return;
+    toastFish = null;
+    const m = new DOMMatrix(getComputedStyle(fish).transform);
+    fxAnimate(fish, [
+      { transform: `translate(${m.m41}px, ${m.m42}px)` },
+      { transform: `translate(${-80}px, ${m.m42 - 10}px)` }
+    ], { duration: 600, easing: 'ease-in' });
+  }
+
   // ============== 古い版を開いたままにしない ==============
   // 更新するたびに APP_VERSION を上げる（CLAUDE.md 参照）。画面には何も出さない。
   // 公開中のページの APP_VERSION と違えば、操作中でないときに黙って新しい版へ切り替える。
-  const APP_VERSION = '2026.12.10-1';
+  const APP_VERSION = '2026.12.10-2';
   (function keepLatestVersion(){
     // 切り替えのために付けた ?v= をアドレスから外す
     try{
