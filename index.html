@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2f96ac">
 <title>買い物リスト</title>
 <link rel="manifest" href="manifest.json">
@@ -410,6 +410,7 @@
     background:rgba(20,50,66,0.35);
   }
   .edit-sheet.show{ display:flex; }
+  .edit-sheet{ overscroll-behavior:contain; }
   .edit-card{
     width:min(520px, 100%);
     background:var(--card);
@@ -819,7 +820,7 @@
 
   <div class="add-panel">
     <div class="add-row">
-      <input type="text" id="itemInput" placeholder="例：牛乳、玉ねぎ..." autocomplete="off">
+      <input type="text" id="itemInput" name="shopping-item-new" placeholder="例：牛乳、玉ねぎ..." autocomplete="off">
       <select id="categorySelect"></select>
       <button id="addBtn">追加</button>
     </div>
@@ -1226,23 +1227,56 @@
   // 名前の編集シート
   const editSheet = document.createElement('div');
   editSheet.className = 'edit-sheet';
-  editSheet.innerHTML = '<div class="edit-card"><p class="edit-title">名前を直す</p><input type="text" id="editInput" autocomplete="off" enterkeyhint="done"><div class="edit-actions"><button type="button" class="edit-cancel">やめる</button><button type="button" class="edit-save">保存</button></div></div>';
+  editSheet.innerHTML = '<div class="edit-card"><p class="edit-title">書き直す</p><input type="text" id="editInput" name="shopping-item-edit" autocomplete="off" autocorrect="off" enterkeyhint="done"><div class="edit-actions"><button type="button" class="edit-cancel">やめる</button><button type="button" class="edit-save">保存</button></div></div>';
   document.body.appendChild(editSheet);
   const editInput = editSheet.querySelector('#editInput');
   let editingId = null;
+  // iPhoneはキーボードが出ると裏のページをスクロールし、固定表示の入力欄だとカーソルがずれて描かれる。
+  // 開いている間はページを動かないよう止め、シートは見えている範囲（visualViewport）に合わせて置く。
+  let lockedScrollY = 0;
+  function lockPageScroll(){
+    lockedScrollY = window.scrollY;
+    const b = document.body.style;
+    b.position = 'fixed';
+    b.top = (-lockedScrollY) + 'px';
+    b.left = '0';
+    b.right = '0';
+    b.width = '100%';
+  }
+  function unlockPageScroll(){
+    const b = document.body.style;
+    b.position = ''; b.top = ''; b.left = ''; b.right = ''; b.width = '';
+    window.scrollTo(0, lockedScrollY);
+  }
+  function fitEditSheet(){
+    const vv = window.visualViewport;
+    if(!vv || !editSheet.classList.contains('show')) return;
+    editSheet.style.top = vv.offsetTop + 'px';
+    editSheet.style.height = vv.height + 'px';
+    editSheet.style.bottom = 'auto';
+  }
+  if(window.visualViewport){
+    window.visualViewport.addEventListener('resize', fitEditSheet);
+    window.visualViewport.addEventListener('scroll', fitEditSheet);
+  }
   function openEditSheet(id){
     const it = items.find(i => i.id === id);
     if(!it) return;
     editingId = id;
     editInput.value = it.name;
+    lockPageScroll();
     editSheet.classList.add('show');
+    fitEditSheet();
     editInput.focus();
     try{ editInput.setSelectionRange(editInput.value.length, editInput.value.length); }catch(e){}
   }
   function closeEditSheet(){
+    if(!editSheet.classList.contains('show')) return;
     editingId = null;
-    editSheet.classList.remove('show');
     editInput.blur();
+    editSheet.classList.remove('show');
+    editSheet.style.top = ''; editSheet.style.height = ''; editSheet.style.bottom = '';
+    unlockPageScroll();
   }
   function saveEdit(){
     const id = editingId;
@@ -1677,7 +1711,7 @@
   // ============== 古い版を開いたままにしない ==============
   // 更新するたびに APP_VERSION を上げる（CLAUDE.md 参照）。画面には何も出さない。
   // 公開中のページの APP_VERSION と違えば、操作中でないときに黙って新しい版へ切り替える。
-  const APP_VERSION = '2026.12.10-3';
+  const APP_VERSION = '2026.12.11-1';
   (function keepLatestVersion(){
     // 切り替えのために付けた ?v= をアドレスから外す
     try{
