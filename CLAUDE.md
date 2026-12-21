@@ -19,7 +19,7 @@
 クリスマス2026（12/22〜12/25）で作った型。Takが「泳がせるめだかさま（絵）」と「背景」を決め、その期間だけそのデザインにする。機能・データの扱いは変えない。
 1. 絵：Takが指定しためだかさまの画像を、背景を透過・余白を切って長辺400pxくらいの webp にし、characters/ に入れる（例 characters/xmas-santa.webp）。
 2. index.html の `EVENT`（script「期間限定イベント（イベントの型）」）を書き換える。
-   - theme（テーマ名）、from / to（端末の日付、両端を含む）、subtitle（ヘッダーの下の一行）
+   - theme（テーマ名）、from / to（端末の日付、両端を含む）、subtitle（ヘッダーの下の一行。書式は「〜2026 Christmas♪♪〜」のように「〜年 イベント名♪♪〜」）
    - chars（いつものめだかさま medaka-main / kihon / leap / thanks2 / jump / swim を、どの新しい絵に替えるか）
    - swimmers（背景と、リストの下で泳ぐめだかさまの絵。data-swim の番号順）、snow（雪）、night（17時〜翌6時の夜の見た目）
 3. 背景が新しいテーマのとき：CSS の「テーマ：xmas」の部分を写して body.ev-新テーマ名 に書き換え（色・ヘッダー・夜の色）、背景の絵は .xm-scene の中に `<div class="xm-bg xm-bg--新テーマ名">` を足し、`body.ev-新テーマ名 .xm-bg--新テーマ名{display:block}` を足す。飾りの絵を作る処理が要れば EVENT_THEMES に足す。
