@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shopping-list-v28';
+const CACHE_NAME = 'shopping-list-v29';
 const STATIC_ASSETS = [
   './manifest.json',
   './icons/icon-192.png',
@@ -8,7 +8,10 @@ const STATIC_ASSETS = [
   './characters/medaka-thanks2.png',
   './characters/medaka-swim.png',
   './characters/medaka-jump.png',
-  './characters/medaka-leap.png'
+  './characters/medaka-leap.png',
+  './characters/xmas-santa.webp',
+  './characters/xmas-reindeer.webp',
+  './characters/xmas-ribbon.webp'
 ];
 
 self.addEventListener('install', (event) => {
