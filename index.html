@@ -783,20 +783,23 @@
 
 
 
-  /* ===== クリスマス2026（12/22〜12/25だけ。端末の日付で決まり、26日からは自動で元に戻る。?xmas=1 / ?xmas=1n で試し見） ===== */
-  body.xmas{
+  /* ===== 期間限定イベントの見た目（イベントの型）=====
+     期間中は body に .ev と .ev-テーマ名 が付く（EVENT は下の script）。
+     ここから「テーマ：xmas」の終わりまでが、クリスマスのテーマ。新しいテーマはこの部分を写して body.ev-新テーマ名 に書き換える */
+  body.ev-xmas{ --ev-theme-color:#1f6a40; }
+  body.ev-xmas{
     --bg:#eef7fb; --bg-deep:#b7d9ea; --card:#fffdfb;
     --accent:#c8323a; --accent-dark:#8e1f25; --accent-soft:#fbe3e1;
     --pink:#2f7a4a; --line:#f0dcd6; --gold:#e3b04b;
   }
-  body.xmas .water-bg{ background:linear-gradient(180deg,#a9d6ea 0%,#d7eef7 55%,#f4fafc 100%); }
-  body.xmas .ambient-bubble{ display:none; }
-  body.xmas header{ background:linear-gradient(135deg,#1f6a40 0%,#2f7a4a 55%,#24533a 100%); padding-bottom:46px; }
-  body.xmas header::before{ width:auto; height:28px; top:auto; bottom:12px; left:0; right:0; border-radius:0; background:repeat-x center/120px 28px var(--xm-garland); }
-  body.xmas header::after{ display:none; }
-  body.xmas header h1{ color:#fff; -webkit-text-stroke:0; text-shadow:0 2px 0 rgba(0,0,0,0.25),0 0 12px rgba(227,176,75,.5); }
-  body.xmas .add-panel{ border:2px solid rgba(227,176,75,.55); }
-  body.xmas li.item{ background:rgba(255,253,251,.92); }
+  body.ev-xmas .water-bg{ background:linear-gradient(180deg,#a9d6ea 0%,#d7eef7 55%,#f4fafc 100%); }
+  body.ev-xmas .ambient-bubble{ display:none; }
+  body.ev-xmas header{ background:linear-gradient(135deg,#1f6a40 0%,#2f7a4a 55%,#24533a 100%); padding-bottom:46px; }
+  body.ev-xmas header::before{ width:auto; height:28px; top:auto; bottom:12px; left:0; right:0; border-radius:0; background:repeat-x center/120px 28px var(--xm-garland); }
+  body.ev-xmas header::after{ display:none; }
+  body.ev-xmas header h1{ color:#fff; -webkit-text-stroke:0; text-shadow:0 2px 0 rgba(0,0,0,0.25),0 0 12px rgba(227,176,75,.5); }
+  body.ev-xmas .add-panel{ border:2px solid rgba(227,176,75,.55); }
+  body.ev-xmas li.item{ background:rgba(255,253,251,.92); }
   .xm-scene{ position:fixed; inset:0; z-index:-3; pointer-events:none; overflow:hidden; }
   .xm-scene .ground{ position:absolute; left:-10%; right:-10%; bottom:-7vh; height:20vh; background:#fff; border-radius:50% 50% 0 0; box-shadow:0 -4px 20px rgba(255,255,255,.7); }
   .xm-scene .ground.b{ left:35%; right:-35%; bottom:-3vh; height:14vh; background:#f6fbfd; }
@@ -817,7 +820,7 @@
   @keyframes xm-fall{ to{ transform:translate3d(var(--dx),105vh,0); } }
   @media (max-width:760px){ .xm-scene .m{ opacity:.45; }.xm-scene .t2{ opacity:.8; }  }
   @media (prefers-reduced-motion:reduce){ .xm-snow{ display:none; }.xm-scene .m{ animation:none; }  }
-  body.xmas header{ padding-bottom:50px; }
+  body.ev-xmas header{ padding-bottom:50px; }
   .xm-sub{ position:relative; z-index:1; margin:2px 0 0; text-align:center; color:#ffe9a8; font-weight:700; font-size:15px; letter-spacing:.06em; text-shadow:0 1px 0 rgba(0,0,0,.3); }
   .xm-scene .m3{ width:min(16vw,140px); left:max(10px,calc(50% - 520px)); top:62vh; animation-delay:-1.2s; }
   .xm-scene .m4{ width:min(14vw,120px); right:max(10px,calc(50% - 480px)); top:58vh; animation-delay:-3.6s; }
@@ -838,34 +841,38 @@
   @keyframes xm-pond{ from{ transform:translateX(min(110vw,700px)); } to{ transform:translateX(-140px); } }
   @keyframes xm-pond-r{ from{ transform:translateX(-140px); } to{ transform:translateX(min(110vw,700px)); } }
   /* 夜（17時〜翌6時）は聖夜の紺 */
-  body.xmas.xm-night{ --bg:#0f1a33; --bg-deep:#0b1430; --card:#1b2a52; --ink:#f1f5fb; --ink-soft:#a9b7d3; --line:#34477a; --accent-soft:#3b2a48; }
-  body.xmas.xm-night .water-bg{ background:linear-gradient(180deg,#0b1430 0%,#16244c 55%,#22346a 100%); }
-  body.xmas.xm-night .xm-scene .ground{ background:#dfe7f3; box-shadow:0 -4px 30px rgba(200,220,255,.25); }
-  body.xmas.xm-night .xm-scene .ground.b{ background:#cfd9ea; }
-  body.xmas.xm-night .xm-scene .t3, body.xmas.xm-night .xm-scene .t4{ opacity:.3; }
-  body.xmas.xm-night .xm-moon{ display:block; }
+  body.ev-xmas.xm-night{ --bg:#0f1a33; --bg-deep:#0b1430; --card:#1b2a52; --ink:#f1f5fb; --ink-soft:#a9b7d3; --line:#34477a; --accent-soft:#3b2a48; }
+  body.ev-xmas.xm-night .water-bg{ background:linear-gradient(180deg,#0b1430 0%,#16244c 55%,#22346a 100%); }
+  body.ev-xmas.xm-night .xm-scene .ground{ background:#dfe7f3; box-shadow:0 -4px 30px rgba(200,220,255,.25); }
+  body.ev-xmas.xm-night .xm-scene .ground.b{ background:#cfd9ea; }
+  body.ev-xmas.xm-night .xm-scene .t3, body.ev-xmas.xm-night .xm-scene .t4{ opacity:.3; }
+  body.ev-xmas.xm-night .xm-moon{ display:block; }
   .xm-moon{ display:none; position:absolute; right:14%; top:16vh; width:64px; height:64px; border-radius:50%; background:#fff6d6; box-shadow:0 0 40px #fff3c0; }
-  body.xmas.xm-night header{ box-shadow:inset 0 -2px 0 var(--gold); }
-  body.xmas.xm-night li.item{ background:rgba(27,42,82,.92); }
-  body.xmas.xm-night .add-panel{ background:rgba(27,42,82,.92); }
-  body.xmas.xm-night input, body.xmas.xm-night select{ background:#0f1a33; color:#f1f5fb; border-color:#34477a; }
-  body.xmas.xm-night .item-cat{ background:#2a3d6e; color:#ffe9a8; }
-  body.xmas.xm-night .swipe-hint{ color:#a9b7d3; }
-  body.xmas.xm-night .xm-snow i{ box-shadow:0 0 4px #fff; }
-  body.xmas.xm-night li.item:not(.checked) .checkbox{ background:transparent; }
-  body.xmas.xm-night li.item{ box-shadow:inset 5px 0 0 var(--cat), 0 7px 14px rgba(0,0,0,.3); }
+  body.ev-xmas.xm-night header{ box-shadow:inset 0 -2px 0 var(--gold); }
+  body.ev-xmas.xm-night li.item{ background:rgba(27,42,82,.92); }
+  body.ev-xmas.xm-night .add-panel{ background:rgba(27,42,82,.92); }
+  body.ev-xmas.xm-night input, body.ev-xmas.xm-night select{ background:#0f1a33; color:#f1f5fb; border-color:#34477a; }
+  body.ev-xmas.xm-night .item-cat{ background:#2a3d6e; color:#ffe9a8; }
+  body.ev-xmas.xm-night .swipe-hint{ color:#a9b7d3; }
+  body.ev-xmas.xm-night .xm-snow i{ box-shadow:0 0 4px #fff; }
+  body.ev-xmas.xm-night li.item:not(.checked) .checkbox{ background:transparent; }
+  body.ev-xmas.xm-night li.item{ box-shadow:inset 5px 0 0 var(--cat), 0 7px 14px rgba(0,0,0,.3); }
   .xm-moon{ left:16%; right:auto; top:24vh; }
 
-  /* クリスマス用の飾りは、期間中（body.xmas）だけ出す */
-  .xm-scene, .xm-snow, .xm-sub, .xm-pond{ display:none; }
-  body.xmas .xm-scene, body.xmas .xm-snow, body.xmas .xm-pond{ display:block; }
-  body.xmas .xm-sub{ display:block; }
+  /* テーマ：xmas ここまで */
+
+  /* 共通：イベントの飾りは期間中（body.ev）だけ出す。背景はテーマの .xm-bg--テーマ名 だけ出す */
+  .xm-scene, .xm-snow, .xm-sub, .xm-pond, .xm-bg{ display:none; }
+  body.ev .xm-scene, body.ev .xm-snow, body.ev .xm-pond, body.ev .xm-sub{ display:block; }
+  body.ev-xmas .xm-bg--xmas{ display:block; }
 
 </style>
 </head>
 <body>
 <div class="water-bg" aria-hidden="true"></div>
 <div class="xm-scene" aria-hidden="true">
+  <!-- 背景（テーマごと）。xmas＝雪・ツリー・プレゼント・月。新しいテーマは <div class="xm-bg xm-bg--テーマ名"> を足す -->
+  <div class="xm-bg xm-bg--xmas">
   <div class="xm-moon"></div>
   <svg class="t3" viewBox="0 0 160 190"><use href="#xmTree"/></svg>
   <svg class="t4" viewBox="0 0 160 190"><use href="#xmTree"/></svg>
@@ -875,16 +882,18 @@
   <div class="gift" style="right:max(10px,calc(50% - 450px));width:70px;height:58px;background:#c8323a"></div>
   <div class="gift" style="right:max(74px,calc(50% - 390px));width:52px;height:44px;background:#2f6bb0"></div>
   <div class="gift" style="left:max(150px,calc(50% - 420px));width:56px;height:46px;background:#2f8a4e"></div>
-  <img class="m m1" src="characters/xmas-santa.webp" alt="">
-  <img class="m m2" src="characters/xmas-ribbon.webp" alt="">
-  <img class="m m3" src="characters/xmas-reindeer.webp" alt="">
-  <img class="m m4" src="characters/xmas-santa.webp" alt="">
-  <img class="m m5" src="characters/xmas-ribbon.webp" alt="">
-  <img class="m m6" src="characters/xmas-reindeer.webp" alt="">
-  <div class="sw" style="top:32vh;width:90px;animation-duration:26s;animation-delay:-4s"><img src="characters/xmas-reindeer.webp" alt=""></div>
-  <div class="sw r" style="top:50vh;width:76px;animation-duration:32s;animation-delay:-15s"><img src="characters/xmas-santa.webp" alt=""></div>
-  <div class="sw" style="top:74vh;width:64px;animation-duration:22s;animation-delay:-11s"><img src="characters/xmas-ribbon.webp" alt=""></div>
-  <div class="sw r" style="top:14vh;width:58px;animation-duration:28s;animation-delay:-2s"><img src="characters/xmas-ribbon.webp" alt=""></div>
+  </div>
+  <!-- 泳ぐめだかさま。data-swim の番号は EVENT.swimmers の何番目の絵か（数が足りなければ最初に戻る） -->
+  <img class="m m1" data-swim="0" alt="">
+  <img class="m m2" data-swim="1" alt="">
+  <img class="m m3" data-swim="2" alt="">
+  <img class="m m4" data-swim="0" alt="">
+  <img class="m m5" data-swim="1" alt="">
+  <img class="m m6" data-swim="2" alt="">
+  <div class="sw" style="top:32vh;width:90px;animation-duration:26s;animation-delay:-4s"><img data-swim="2" alt=""></div>
+  <div class="sw r" style="top:50vh;width:76px;animation-duration:32s;animation-delay:-15s"><img data-swim="0" alt=""></div>
+  <div class="sw" style="top:74vh;width:64px;animation-duration:22s;animation-delay:-11s"><img data-swim="1" alt=""></div>
+  <div class="sw r" style="top:14vh;width:58px;animation-duration:28s;animation-delay:-2s"><img data-swim="1" alt=""></div>
 </div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="xmTree">
   <polygon points="80,4 84.5,17 98,17 87,25 91,38 80,30 69,38 73,25 62,17 75.5,17" fill="#f3c74d"/>
@@ -895,45 +904,67 @@
 </g></defs></svg>
 <div class="xm-snow" id="xmSnow" aria-hidden="true"></div>
 <script>
-  // クリスマス2026：12/22〜12/25 だけクリスマスの見た目（機能・データは変えない）。
-  // 端末の日付で決まり、26日になったら次に画面を裏に回したときに元の見た目へ戻る。?xmas=1 で試し見、?xmas=1n で夜の試し見。
-  var XMAS_FROM = '2026-12-22', XMAS_TO = '2026-12-25';
-  var XMAS_CHARS = { 'medaka-main':'xmas-santa', 'medaka-jump':'xmas-santa', 'medaka-kihon':'xmas-ribbon', 'medaka-swim':'xmas-ribbon', 'medaka-leap':'xmas-reindeer', 'medaka-thanks2':'xmas-reindeer' };
-  function xmasQuery(){ try{ return new URLSearchParams(location.search).get('xmas') || ''; }catch(e){ return ''; } }
-  function isXmas(){
-    if(/^1n?$/.test(xmasQuery())) return true;
+  // ===== 期間限定イベント（イベントの型） =====
+  // 決まった期間だけ見た目を変える。機能・データは変えない。端末の日付で決まり、期間が終わると次に画面を裏に回したときに元に戻る。
+  // 次のイベントは、この EVENT と、CSS の「テーマ」のところと、characters/ の絵を差し替えるだけ（手順は CLAUDE.md）。
+  // 試し見：?event=1（昼）／?event=1n（夜）。期間外でも見られる
+  var EVENT = {
+    theme: 'xmas',                       // CSS の body.ev-テーマ名 と、背景 .xm-bg--テーマ名 を使う
+    from: '2026-12-22', to: '2026-12-25', // この日付の間だけ（両端の日を含む）
+    subtitle: '〜2026Christmasバージョン♪♪〜',
+    // いつものめだかさまの差し替え（元の名前 → characters/ の新しい絵）
+    chars: { 'medaka-main':'xmas-santa.webp', 'medaka-jump':'xmas-santa.webp', 'medaka-kihon':'xmas-ribbon.webp', 'medaka-swim':'xmas-ribbon.webp', 'medaka-leap':'xmas-reindeer.webp', 'medaka-thanks2':'xmas-reindeer.webp' },
+    // 背景で泳ぐめだかさま（data-swim の番号順）
+    swimmers: ['xmas-santa.webp', 'xmas-ribbon.webp', 'xmas-reindeer.webp'],
+    snow: true,                          // 雪を降らせる
+    night: true                          // 17時〜翌6時は夜の見た目（body.xm-night）
+  };
+  function eventQuery(){ try{ var q = new URLSearchParams(location.search); return q.get('event') || q.get('xmas') || ''; }catch(e){ return ''; } }
+  function isEventOn(){
+    if(/^1n?$/.test(eventQuery())) return true;
     var d = new Date(), p = function(n){ return (n < 10 ? '0' : '') + n; };
     var t = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
-    return t >= XMAS_FROM && t <= XMAS_TO;
+    return t >= EVENT.from && t <= EVENT.to;
   }
-  // characters/ の絵の場所。期間中はクリスマスのめだかさまに置き換える
+  // characters/ の絵の場所。期間中はイベントのめだかさまに置き換える
   function charSrc(name){
-    return 'characters/' + (window.XMAS_ON && XMAS_CHARS[name] ? XMAS_CHARS[name] + '.webp' : name + '.png');
+    return 'characters/' + (window.EVENT_ON && EVENT.chars[name] ? EVENT.chars[name] : name + '.png');
   }
-  window.XMAS_ON = isXmas();
+  window.EVENT_ON = isEventOn();
+  // テーマごとの準備（飾りの絵を作るなど）。新しいテーマで要るときだけ足す
+  var EVENT_THEMES = {
+    xmas: function(){
+      var bell = function(x,c){ return '<g transform="translate('+x+' 5)"><path d="M0 2a6 6 0 0 1 6 6v6l2 3H-8l2-3V8a6 6 0 0 1 6-6z" fill="'+c+'" stroke="#8a6a1c" stroke-width=".8"/><circle cy="19" r="2" fill="#8a6a1c"/><path d="M-5 0l5 3 5-3" stroke="#c8323a" stroke-width="2.4" fill="none"/></g>'; };
+      var g = '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="28"><path d="M0 4 Q30 13 60 4 T120 4" stroke="#0f3d24" stroke-width="4" fill="none"/><path d="M0 4 Q30 13 60 4 T120 4" stroke="#e3b04b" stroke-width="1.5" fill="none" stroke-dasharray="3 5"/>' + bell(30,'#f3c74d') + bell(90,'#e8eef3') + '</svg>';
+      document.documentElement.style.setProperty('--xm-garland', 'url("data:image/svg+xml,' + encodeURIComponent(g) + '")');
+    }
+  };
   (function(){
-    if(!window.XMAS_ON) return;
-    document.body.classList.add('xmas');
-    var bell = function(x,c){ return '<g transform="translate('+x+' 5)"><path d="M0 2a6 6 0 0 1 6 6v6l2 3H-8l2-3V8a6 6 0 0 1 6-6z" fill="'+c+'" stroke="#8a6a1c" stroke-width=".8"/><circle cy="19" r="2" fill="#8a6a1c"/><path d="M-5 0l5 3 5-3" stroke="#c8323a" stroke-width="2.4" fill="none"/></g>'; };
-    var g = '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="28"><path d="M0 4 Q30 13 60 4 T120 4" stroke="#0f3d24" stroke-width="4" fill="none"/><path d="M0 4 Q30 13 60 4 T120 4" stroke="#e3b04b" stroke-width="1.5" fill="none" stroke-dasharray="3 5"/>' + bell(30,'#f3c74d') + bell(90,'#e8eef3') + '</svg>';
-    document.documentElement.style.setProperty('--xm-garland', 'url("data:image/svg+xml,' + encodeURIComponent(g) + '")');
-    var h = '';
-    for(var i = 0; i < 46; i++){ var sz = 2 + Math.random() * 5; h += '<i style="left:' + (Math.random() * 100) + '%;width:' + sz + 'px;height:' + sz + 'px;--dx:' + Math.round(Math.random() * 60 - 30) + 'px;animation-duration:' + (7 + Math.random() * 9).toFixed(1) + 's;animation-delay:-' + (Math.random() * 14).toFixed(1) + 's"></i>'; }
-    document.getElementById('xmSnow').innerHTML = h;
+    if(!window.EVENT_ON) return;
+    document.body.classList.add('ev', 'ev-' + EVENT.theme);
+    if(EVENT_THEMES[EVENT.theme]) EVENT_THEMES[EVENT.theme]();
+    document.querySelectorAll('.xm-scene [data-swim]').forEach(function(img){
+      img.src = 'characters/' + EVENT.swimmers[(+img.dataset.swim) % EVENT.swimmers.length];
+    });
+    if(EVENT.snow){
+      var h = '';
+      for(var i = 0; i < 46; i++){ var sz = 2 + Math.random() * 5; h += '<i style="left:' + (Math.random() * 100) + '%;width:' + sz + 'px;height:' + sz + 'px;--dx:' + Math.round(Math.random() * 60 - 30) + 'px;animation-duration:' + (7 + Math.random() * 9).toFixed(1) + 's;animation-delay:-' + (Math.random() * 14).toFixed(1) + 's"></i>'; }
+      document.getElementById('xmSnow').innerHTML = h;
+    }
   })();
-  // 夜（17時〜翌6時）は聖夜の紺。スマホのダークモードではなく時刻で決める
-  function xmasNight(){
+  // 夜（17時〜翌6時）。スマホのダークモードではなく時刻で決める
+  function eventNight(){
     var hr = new Date().getHours();
-    var on = window.XMAS_ON && (xmasQuery() === '1n' || hr >= 17 || hr < 6);
+    var on = window.EVENT_ON && EVENT.night && (eventQuery() === '1n' || hr >= 17 || hr < 6);
     document.body.classList.toggle('xm-night', !!on);
     var m = document.querySelector('meta[name=theme-color]');
-    if(m) m.content = !window.XMAS_ON ? '#2f96ac' : on ? '#0b1430' : '#1f6a40';
+    if(m && window.EVENT_ON) m.content = on ? '#0b1430' : getComputedStyle(document.body).getPropertyValue('--ev-theme-color').trim() || m.content;
   }
-  xmasNight();
+  eventNight();
   // 期間に入った・終わったときは、画面を裏に回したときに読み込み直して見た目を切り替える
-  var xmasChanged = false;
-  setInterval(function(){ xmasNight(); if(isXmas() !== window.XMAS_ON) xmasChanged = true; }, 60000);
-  document.addEventListener('visibilitychange', function(){ if(document.hidden && xmasChanged) location.reload(); });
+  var eventChanged = false;
+  setInterval(function(){ eventNight(); if(isEventOn() !== window.EVENT_ON) eventChanged = true; }, 60000);
+  document.addEventListener('visibilitychange', function(){ if(document.hidden && eventChanged) location.reload(); });
 </script>
 
 <div class="ambient-bubble ambient-bubble--1" aria-hidden="true"></div>
@@ -960,7 +991,7 @@
   <img class="header-swim header-swim--8" src="characters/medaka-main.png" alt="" aria-hidden="true">
   <img class="header-swim header-swim--9" src="characters/medaka-kihon.png" alt="" aria-hidden="true">
   <h1>買い物リスト</h1>
-  <p class="xm-sub">〜2026Christmasバージョン♪♪〜</p>
+  <p class="xm-sub" id="evSub"></p>
 </header>
 
 <div class="container">
@@ -995,15 +1026,21 @@
   <img class="list-end-medaka draggable-char" src="characters/medaka-kihon.png" alt="" aria-hidden="true">
 
   <img class="footer-medaka draggable-char" src="characters/medaka-main.png" alt="" aria-hidden="true">
-  <div class="xm-pond" aria-hidden="true"><div style="top:6px;width:96px;animation-duration:14s;animation-delay:-2s"><img src="characters/xmas-santa.webp" alt=""></div><div class="r" style="top:52px;width:84px;animation-duration:17s;animation-delay:-9s"><img src="characters/xmas-reindeer.webp" alt=""></div><div style="top:92px;width:72px;animation-duration:12s;animation-delay:-6s"><img src="characters/xmas-ribbon.webp" alt=""></div></div>
+  <div class="xm-pond" aria-hidden="true"><div style="top:6px;width:96px;animation-duration:14s;animation-delay:-2s"><img data-swim="0" alt=""></div><div class="r" style="top:52px;width:84px;animation-duration:17s;animation-delay:-9s"><img data-swim="2" alt=""></div><div style="top:92px;width:72px;animation-duration:12s;animation-delay:-6s"><img data-swim="1" alt=""></div></div>
 </div>
 
 <script>
-  // 期間中は、画面にある characters/ のめだかさまをクリスマス版に置き換える
-  if(window.XMAS_ON) document.querySelectorAll('img[src^="characters/medaka-"]').forEach(function(img){
-    var name = img.getAttribute('src').replace(/^characters\//, '').replace(/\.png$/, '');
-    if(XMAS_CHARS[name]) img.src = charSrc(name);
-  });
+  // 期間中は、サブタイトルを出し、画面にある characters/ のめだかさまをイベントの絵に置き換える
+  if(window.EVENT_ON){
+    document.getElementById('evSub').textContent = EVENT.subtitle || '';
+    document.querySelectorAll('.xm-pond [data-swim]').forEach(function(img){
+      img.src = 'characters/' + EVENT.swimmers[(+img.dataset.swim) % EVENT.swimmers.length];
+    });
+    document.querySelectorAll('img[src^="characters/medaka-"]').forEach(function(img){
+      var name = img.getAttribute('src').replace(/^characters\//, '').replace(/\.png$/, '');
+      if(EVENT.chars[name]) img.src = charSrc(name);
+    });
+  }
 </script>
 <script src="config.js"></script>
 <script>
@@ -1870,7 +1907,7 @@
   // ============== 古い版を開いたままにしない ==============
   // 更新するたびに APP_VERSION を上げる（CLAUDE.md 参照）。画面には何も出さない。
   // 公開中のページの APP_VERSION と違えば、操作中でないときに黙って新しい版へ切り替える。
-  const APP_VERSION = '2026.12.21-1';
+  const APP_VERSION = '2026.12.21-2';
   (function keepLatestVersion(){
     // 切り替えのために付けた ?v= をアドレスから外す
     try{
