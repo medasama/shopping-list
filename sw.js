@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shopping-list-v32';
+const CACHE_NAME = 'shopping-list-v33';
 const STATIC_ASSETS = [
   './manifest.json',
   './icons/icon-192.png',
@@ -9,6 +9,14 @@ const STATIC_ASSETS = [
   './characters/medaka-swim.png',
   './characters/medaka-jump.png',
   './characters/medaka-leap.png',
+  './characters/medaka-c12.png',
+  './characters/medaka-c35.png',
+  './characters/medaka-c36.png',
+  './characters/medaka-c37.png',
+  './characters/medaka-c38.png',
+  './characters/medaka-c40.png',
+  './characters/medaka-c41.png',
+  './characters/medaka-c68.png',
   './characters/xmas-santa.webp',
   './characters/xmas-reindeer.webp',
   './characters/xmas-ribbon.webp'
