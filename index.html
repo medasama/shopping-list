@@ -825,7 +825,7 @@
   .xm-scene .m3{ width:min(16vw,140px); left:max(10px,calc(50% - 520px)); top:62vh; animation-delay:-1.2s; }
   .xm-scene .m4{ width:min(14vw,120px); right:max(10px,calc(50% - 480px)); top:58vh; animation-delay:-3.6s; }
   .xm-scene .m5{ width:min(11vw,90px); left:max(4px,calc(50% - 400px)); top:42vh; animation-delay:-.6s; }
-  .xm-scene .m6{ width:min(10vw,84px); right:max(4px,calc(50% - 400px)); top:40vh; animation-delay:-4.2s; transform:scaleX(-1); }
+  .xm-scene .m6{ width:min(10vw,84px); right:max(4px,calc(50% - 400px)); top:40vh; animation-delay:-4.2s; }
   .xm-scene .sw{ position:absolute; left:0; filter:drop-shadow(0 6px 8px rgba(0,0,0,.15)); animation:xm-swim linear infinite; }
   .xm-scene .sw img{ width:100%; display:block; animation:xm-float 3s ease-in-out infinite; }
   .xm-scene .sw.r{ animation-name:xm-swim-r; }
@@ -1907,7 +1907,7 @@
   // ============== 古い版を開いたままにしない ==============
   // 更新するたびに APP_VERSION を上げる（CLAUDE.md 参照）。画面には何も出さない。
   // 公開中のページの APP_VERSION と違えば、操作中でないときに黙って新しい版へ切り替える。
-  const APP_VERSION = '2026.12.22-1';
+  const APP_VERSION = '2026.12.23-1';
   (function keepLatestVersion(){
     // 切り替えのために付けた ?v= をアドレスから外す
     try{
