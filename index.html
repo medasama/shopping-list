@@ -878,10 +878,6 @@
   body.nm .xm-scene .m, body.nm .bg-fish, body.nm .list-end-medaka, body.nm .footer-medaka{ display:none; }
   .nm-bg .rays{ position:absolute; inset:0; background:repeating-linear-gradient(108deg,rgba(255,255,255,0) 0 60px,rgba(255,255,255,.28) 90px 120px,rgba(255,255,255,0) 150px 210px); -webkit-mask:linear-gradient(#000,transparent 70%); mask:linear-gradient(#000,transparent 70%); }
   .nm-bg .glow{ display:none; position:absolute; right:-60px; top:20px; width:300px; height:300px; border-radius:50%; background:radial-gradient(circle,rgba(255,246,214,.5),rgba(255,246,214,0) 70%); }
-  .nm-bg .sand{ position:absolute; left:-10%; right:-10%; bottom:-5vh; height:9vh; background:#f1e3c0; border-radius:50% 50% 0 0; opacity:.9; }
-  .xm-scene .nm-bg svg{ bottom:1vh; }
-  .nm-bg .w1{ left:4px; height:13vh; }
-  .nm-bg .w2{ right:6px; height:16vh; }
   /* リストの下の余白：固定のめだかさまと、横切って泳ぐめだかさま */
   .nm-floor{ position:relative; flex:none; height:200px; margin-top:auto; overflow-x:clip; }
   .nm-floor .f{ position:absolute; cursor:grab; filter:drop-shadow(0 6px 8px rgba(0,0,0,.15)); animation:nm-bob 5s ease-in-out infinite; }
@@ -928,8 +924,6 @@
   body.nm.xm-night header{ background:linear-gradient(135deg,#1c5a70,#2f4a7c); }
   body.nm.xm-night .nm-bg .glow{ display:block; }
   body.nm.xm-night .nm-bg .rays{ opacity:.22; }
-  body.nm.xm-night .nm-bg .sand{ background:#56668a; }
-  body.nm.xm-night .nm-bg svg{ filter:brightness(.6); }
   body.nm.xm-night .sg-chip{ background:#22346a; }
   body.nm.xm-night .sg-chip em{ color:#8fd0ea; }
   body.nm.xm-night .edit-cancel{ background:#34477a; color:#f1f5fb; }
@@ -939,8 +933,8 @@
 <body>
 <div class="water-bg" aria-hidden="true"></div>
 <div class="xm-scene" aria-hidden="true">
-  <!-- 通常デザインの背景（光・水草・砂） -->
-  <div class="nm-bg"><div class="glow"></div><div class="rays"></div><svg class="w1" viewBox="0 0 60 200"><path d="M30 200C10 160 50 130 28 90C12 60 40 40 30 0C52 40 34 62 44 92C60 132 30 160 40 200Z" fill="#4fae92"/><path d="M14 200C0 170 24 150 12 120C30 150 16 172 24 200Z" fill="#6cc4a8"/></svg><svg class="w2" viewBox="0 0 60 200"><path d="M30 200C10 160 50 130 28 90C12 60 40 40 30 0C52 40 34 62 44 92C60 132 30 160 40 200Z" fill="#4fae92"/><path d="M14 200C0 170 24 150 12 120C30 150 16 172 24 200Z" fill="#6cc4a8"/></svg><div class="sand"></div></div>
+  <!-- 通常デザインの背景（光のすじ。夜は月あかり） -->
+  <div class="nm-bg"><div class="glow"></div><div class="rays"></div></div>
   <!-- 背景（テーマごと）。xmas＝雪・ツリー・プレゼント・月。新しいテーマは <div class="xm-bg xm-bg--テーマ名"> を足す -->
   <div class="xm-bg xm-bg--xmas">
   <div class="xm-moon"></div>
@@ -2042,7 +2036,7 @@
   // ============== 古い版を開いたままにしない ==============
   // 更新するたびに APP_VERSION を上げる（CLAUDE.md 参照）。画面には何も出さない。
   // 公開中のページの APP_VERSION と違えば、操作中でないときに黙って新しい版へ切り替える。
-  const APP_VERSION = '2026.12.23-2';
+  const APP_VERSION = '2026.12.23-3';
   (function keepLatestVersion(){
     // 切り替えのために付けた ?v= をアドレスから外す
     try{
