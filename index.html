@@ -855,6 +855,10 @@
   body.ev-xmas.xm-night .item-cat{ background:#2a3d6e; color:#ffe9a8; }
   body.ev-xmas.xm-night .swipe-hint{ color:#a9b7d3; }
   body.ev-xmas.xm-night .xm-snow i{ box-shadow:0 0 4px #fff; }
+  body.ev-xmas.xm-night .sg-chip{ background:#22346a; }
+  body.ev-xmas.xm-night .sg-chip em{ color:#ffe9a8; }
+  body.ev-xmas.xm-night .edit-cancel{ background:#34477a; color:#f1f5fb; }
+  body.ev-xmas.xm-night .install-banner{ background:#22346a; color:#f1f5fb; }
   body.ev-xmas.xm-night li.item:not(.checked) .checkbox{ background:transparent; }
   body.ev-xmas.xm-night li.item{ box-shadow:inset 5px 0 0 var(--cat), 0 7px 14px rgba(0,0,0,.3); }
   .xm-moon{ left:16%; right:auto; top:24vh; }
@@ -2036,7 +2040,7 @@
   // ============== 古い版を開いたままにしない ==============
   // 更新するたびに APP_VERSION を上げる（CLAUDE.md 参照）。画面には何も出さない。
   // 公開中のページの APP_VERSION と違えば、操作中でないときに黙って新しい版へ切り替える。
-  const APP_VERSION = '2026.12.23-3';
+  const APP_VERSION = '2026.12.23-4';
   (function keepLatestVersion(){
     // 切り替えのために付けた ?v= をアドレスから外す
     try{
