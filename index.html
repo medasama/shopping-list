@@ -974,6 +974,7 @@
   .fam-main:active{ transform:translateY(2px); box-shadow:none; }
   .fam-main:disabled{ opacity:.55; }
   .fam-main.fam-line{ background:#05a147; box-shadow:0 3px 0 #04742f; }
+  .fam-main.fam-sub{ margin-top:14px; border:2px solid #05a147; background:#fff; color:#04742f; box-shadow:none; }
   .fam-quiet{ display:block; min-height:44px; margin:14px auto 0; padding:0 12px; border:none; background:none; color:#54727f; font:inherit; font-size:14px; text-decoration:underline; cursor:pointer; }
   .fam-sheet .fam-note{ font-size:14px; color:#54727f; }
   .fam-list{ list-style:none; margin:12px 0 0; padding:0; }
@@ -1696,11 +1697,11 @@
     const head = t => `<div class="fam-head"><h2 id="famTitle">${t}</h2><button type="button" class="fam-x" data-fam="close" aria-label="閉じる">✕</button></div>`;
     const err = '<p class="fam-err" role="alert"></p>';
     const nameBox = `<label for="famName">自分の名前</label><input type="text" id="famName" maxlength="12" autocomplete="off" value="${escapeHtml(famName).replace(/"/g, '&quot;')}">`;
-    if(view === 'join') return head('家族のリストに参加') + `<p>LINEで届いた合言葉を入れてください。</p>
+    if(view === 'join') return head('リストに参加') + `<p>LINEで届いた合言葉を入れてください。</p>
       <label for="famPass">合言葉</label><input type="text" id="famPass" autocomplete="off" autocapitalize="off" autocorrect="off">${nameBox}${err}
       <button type="button" class="fam-main" data-fam="join">参加</button>
-      <button type="button" class="fam-quiet" data-fam="start">招待されていない人は、自分から始める</button>`;
-    if(view === 'start') return head('自分から始める') + `<p>合言葉を決めて、家族に送ります。同じ合言葉を入れた人とリストを共有します。</p>${nameBox}
+      <button type="button" class="fam-main fam-sub" data-fam="start">ほかの人を招待</button>`;
+    if(view === 'start') return head('ほかの人を招待') + `<p>合言葉を決めると、LINEで送る招待文ができます。同じ合言葉を入れた人とリストを共有します。</p>${nameBox}
       <label for="famPass">合言葉（4文字以上）</label><input type="text" id="famPass" maxlength="40" placeholder="例：めだか5ひき" autocomplete="off" autocapitalize="off" autocorrect="off">${err}
       <button type="button" class="fam-main" data-fam="create">招待文を作る</button>`;
     if(view === 'members') return head('参加者') + `<ul class="fam-list">${fam.members.map(m => `<li><b>${escapeHtml(m.name)}</b>${m.me ? '<small>（自分）</small>' : ''}</li>`).join('')}</ul>
@@ -1755,7 +1756,7 @@
     try{ localStorage.setItem('shopping_my_name', name); }catch(e){}
     await famWork(()=> enterFamily(how, pass, name), ()=>{
       if(how === 'create') showFam('invite');
-      else { closeFam(); showToast('家族に参加しました'); }
+      else { closeFam(); showToast('リストに参加しました'); }
     });
   }
   async function famWork(run, done){
@@ -2356,7 +2357,7 @@
   // ============== 古い版を開いたままにしない ==============
   // 更新するたびに APP_VERSION を上げる（CLAUDE.md 参照）。画面には何も出さない。
   // 公開中のページの APP_VERSION と違えば、操作中でないときに黙って新しい版へ切り替える。
-  const APP_VERSION = '2026.12.25-1';
+  const APP_VERSION = '2026.12.25-2';
   (function keepLatestVersion(){
     // 切り替えのために付けた ?v= をアドレスから外す
     try{
