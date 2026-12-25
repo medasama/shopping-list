@@ -932,6 +932,76 @@
   body.nm.xm-night .sg-chip em{ color:#8fd0ea; }
   body.nm.xm-night .edit-cancel{ background:#34477a; color:#f1f5fb; }
   body.nm.xm-night .install-banner{ background:#22346a; color:#f1f5fb; }
+
+  /* ===== 家族共有 ===== */
+  .mem-btn{
+    position:absolute; z-index:2; left:12px; top:calc(env(safe-area-inset-top) + 12px);
+    min-height:40px; padding:0 13px; border:1.5px solid rgba(255,255,255,.85); border-radius:999px;
+    background:rgba(20,60,78,.5); color:#fff; font:inherit; font-size:14px; font-weight:700; white-space:nowrap; cursor:pointer;
+  }
+  .mem-btn[hidden], .mem-fish[hidden]{ display:none; }
+  .mem-btn::after{ content:""; position:absolute; inset:-4px; }
+  .mem-fish{ position:absolute; z-index:3; left:54px; bottom:9px; width:52px; pointer-events:none; }
+  @media (max-width:359px){ body.has-mem header h1{ padding-left:70px; font-size:21px; } }
+  /* 「家族」の絞り込みまで、横に動かさなくても見えるように */
+  body.in-fam .category-tabs{ gap:5px; }
+  body.in-fam .cat-chip{ padding:7px 8px; font-size:13.5px; }
+  body.in-fam .cat-chip[data-cat]:not([data-cat="すべて"])::before{ margin-right:4px; }
+  /* 「参加者」ボタンと重なるめだかさまと飾りは出さない */
+  body.has-mem .header-swim--1, body.has-mem .header-swim--4, body.has-mem .header-swim--6, body.has-mem .header-swim--7,
+  body.has-mem .header-sparkle--1, body.has-mem .header-sparkle--3{ display:none; }
+  .cat-chip[data-cat="家族"]{ --cat:#b8456b; }
+  .fam-btn{
+    flex:0 0 auto; position:relative; min-height:34px; padding:0 9px; border:1.5px dashed #b48a9a; border-radius:999px;
+    background:#fff; color:#7a4a5b; font:inherit; font-size:12.5px; font-weight:600; white-space:nowrap; cursor:pointer;
+  }
+  .fam-btn::after{ content:""; position:absolute; inset:-6px -3px; }
+  .fam-btn[aria-pressed=true]{ border:1.5px solid #b8456b; background:#b8456b; color:#fff; font-weight:700; }
+  .fam-btn:disabled{ opacity:.45; }
+  .fam-sheet .edit-card{ max-height:94%; overflow-y:auto; overscroll-behavior:contain; }
+  .fam-head{ display:flex; align-items:center; justify-content:space-between; }
+  .fam-head h2{ margin:0; font-size:19px; }
+  .fam-x{ width:44px; height:44px; margin:-8px -8px -8px 0; border:none; background:none; color:inherit; font-size:20px; cursor:pointer; }
+  .fam-sheet p{ margin:10px 0; line-height:1.6; }
+  .fam-sheet label{ display:block; margin:14px 0 4px; font-size:15px; }
+  .fam-sheet .fam-err{ margin:12px 0 0; color:#b3261e; font-weight:700; }
+  .fam-err:empty{ display:none; }
+  .fam-main{
+    display:flex; align-items:center; justify-content:center; width:100%; min-height:50px; margin-top:18px; padding:0 12px; border:none; border-radius:16px;
+    background:linear-gradient(135deg, var(--accent), var(--accent-dark)); color:#fff; font:inherit; font-size:17px; font-weight:700; text-decoration:none; cursor:pointer; box-shadow:0 3px 0 rgba(0,0,0,.28);
+  }
+  .fam-main[hidden]{ display:none; }
+  .fam-main:active{ transform:translateY(2px); box-shadow:none; }
+  .fam-main:disabled{ opacity:.55; }
+  .fam-main.fam-line{ background:#05a147; box-shadow:0 3px 0 #04742f; }
+  .fam-quiet{ display:block; min-height:44px; margin:14px auto 0; padding:0 12px; border:none; background:none; color:#54727f; font:inherit; font-size:14px; text-decoration:underline; cursor:pointer; }
+  .fam-sheet .fam-note{ font-size:14px; color:#54727f; }
+  .fam-list{ list-style:none; margin:12px 0 0; padding:0; }
+  .fam-list li{ padding:11px 4px; border-bottom:1px solid var(--line); }
+  .fam-list small{ margin-left:4px; color:#54727f; }
+  .fam-msg{ margin-top:12px; padding:12px 14px; border-radius:16px; background:#e6f4f8; font-size:15px; line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere; user-select:text; -webkit-user-select:text; }
+  .guide{ display:none; position:fixed; inset:0; z-index:10001; overflow-y:auto; overscroll-behavior:contain; color:#2f4152; background:linear-gradient(#dcf3fa,#b2dced); }
+  .guide.show{ display:block; }
+  .guide-in{ max-width:520px; margin:0 auto; padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 24px); }
+  .guide h2{ margin:0 0 10px 4px; font-size:17px; line-height:1.35; }
+  .guide h2 b{ display:block; font-size:22px; white-space:nowrap; color:#1a6fd0; }
+  .guide-fish{ float:right; width:84px; margin:34px 6px 4px 0; }
+  .guide-kind{ display:inline-block; margin:0 0 14px; padding:5px 16px; border-radius:999px; background:#0b6fe8; color:#fff; font-weight:700; }
+  .guide-kind--chrome{ background:#c94b16; } .guide-kind--android{ background:#1c7a45; } .guide-kind--line{ background:#05803a; }
+  .guide ol{ clear:both; list-style:none; margin:0; padding:0; display:grid; gap:9px; }
+  .guide li{ display:flex; align-items:center; gap:11px; padding:11px 12px; border-radius:16px; background:#fff; box-shadow:0 3px 0 rgba(90,150,175,.35); }
+  .guide li > i{ flex:none; width:34px; height:34px; border-radius:50%; background:#23899f; color:#fff; font:700 18px/34px sans-serif; text-align:center; }
+  .guide li div{ flex:1; min-width:0; font-weight:700; line-height:1.4; }
+  .guide li em{ font-style:normal; color:#1a6fd0; }
+  .guide li small{ display:block; font-weight:400; font-size:13px; color:#54727f; }
+  .guide li svg{ flex:none; width:42px; height:42px; padding:9px; border-radius:12px; background:#ecf2f7; fill:none; stroke:#1a3550; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .guide-done{ display:flex; align-items:center; gap:12px; margin:14px 0 0; padding:12px 14px; border-radius:16px; background:#fff; font-weight:700; line-height:1.45; }
+  .guide-done img{ flex:none; width:56px; height:56px; border-radius:14px; }
+  body.xm-night .fam-quiet, body.xm-night .fam-sheet .fam-note, body.xm-night .fam-list small{ color:#a9b7d3; }
+  body.xm-night .guide .fam-quiet{ color:#54727f; }
+  body.xm-night .fam-msg{ background:#0f1a33; }
+  body.xm-night .fam-sheet .fam-err{ color:#ffb4ab; }
+  body.xm-night .fam-btn[aria-pressed=false]{ background:transparent; border-color:#c79aac; color:#f3cfdb; }
 </style>
 </head>
 <body>
@@ -1068,6 +1138,8 @@
   <img class="header-swim header-swim--7" data-ev="medaka-thanks2" data-nm="c12" alt="" aria-hidden="true">
   <img class="header-swim header-swim--8" data-ev="medaka-main" data-nm="c12" alt="" aria-hidden="true">
   <img class="header-swim header-swim--9" data-ev="medaka-kihon" data-nm="c12" alt="" aria-hidden="true">
+  <button type="button" class="mem-btn" id="memBtn" hidden>参加者</button>
+  <img class="mem-fish" id="memFish" data-ev="medaka-kihon" data-nm="c12" alt="" aria-hidden="true" hidden>
   <h1>買い物リスト</h1>
   <p class="xm-sub" id="evSub"></p>
 </header>
@@ -1076,6 +1148,11 @@
   <div class="install-banner" id="installBanner">
     <span>ホーム画面に追加してアプリのように使えます</span>
     <button id="installBtn">追加</button>
+  </div>
+
+  <div class="install-banner" id="oldBanner">
+    <span id="oldText"></span>
+    <button id="oldBtn">入れる</button>
   </div>
 
   <div class="add-panel">
@@ -1132,15 +1209,10 @@
     document.querySelectorAll('img[data-nm]').forEach(function(img){ img.src = charSrc('', img.dataset.nm); });
   }
 </script>
-<script src="config.js"></script>
-<script>
-  // 保存先は config.js の storage で切り替える。未設定なら端末内保存（外部に接続しない）。
-  (function(){
-    var s = (window.APP_CONFIG && window.APP_CONFIG.storage) === 'supabase' ? 'supabase' : 'local';
-    if(s === 'supabase') document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>');
-    document.write('<script src="store-' + s + '.js"><\/script>');
-  })();
-</script>
+<!-- この3つのどれかを変えたら ?v= を上げる（古いファイルと組み合わさらないように） -->
+<script src="config.js?v=1"></script>
+<script src="store-local.js?v=1"></script>
+<script src="store-family.js?v=1"></script>
 <script>
   const CATEGORIES = ['食品','日用品','その他'];
 
@@ -1148,6 +1220,8 @@
   let activeCategory = 'すべて';
   let justAddedId = null;
   const removingIds = new Set();
+  const famBusy = new Set(); // 家族への追加・外すの通信中
+  let deferredPrompt = null;
   let lastSwipeAt = 0;
   let swipeActive = false, renderDeferred = false;
 
@@ -1174,7 +1248,8 @@
 
 
   function renderCategoryTabs(){
-    const cats = ['すべて', ...CATEGORIES];
+    if(!fam && activeCategory === '家族') activeCategory = 'すべて';
+    const cats = ['すべて', ...CATEGORIES, ...(fam ? ['家族'] : [])];
     categoryTabs.innerHTML = cats.map(c =>
       `<div class="cat-chip ${c===activeCategory?'active':''}" data-cat="${c}">${c}</div>`
     ).join('');
@@ -1187,12 +1262,13 @@
   }
 
   function render(){
+    document.body.classList.toggle('in-fam', !!fam);
     // スワイプ中にリストを作り直すと、指で動かしているカードが差し替わって止まる・飛ぶので、終わるまで待つ
     if(swipeActive){ renderDeferred = true; return; }
     renderCategoryTabs();
     const filtered = activeCategory === 'すべて'
       ? items
-      : items.filter(i => i.category === activeCategory);
+      : items.filter(i => activeCategory === '家族' ? i.fam : i.category === activeCategory);
 
     if(filtered.length === 0){
       listEl.innerHTML = '';
@@ -1207,6 +1283,7 @@
             <svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </div>
           <div class="item-name">${isRemoving ? `<img class="item-fish item-fish--pop" src="${charSrc('medaka-kihon', 'c12')}" alt="">` : ''}${escapeHtml(i.name)}</div>
+          ${fam ? `<button type="button" class="fam-btn" data-action="family" aria-pressed="${!!i.fam}" aria-label="${escapeHtml(i.name)}を${i.fam ? '家族から外す' : '家族に追加'}" ${famBusy.has(i.id) ? 'disabled' : ''}>${i.fam ? '✓ 家族' : '＋家族'}</button>` : ''}
           <div class="item-cat-wrap">
             <select class="item-cat" aria-label="カテゴリを選択">
               ${CATEGORIES.map(c => `<option value="${c}" ${c === i.category ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
@@ -1235,7 +1312,7 @@
     swipeHintEl.style.display = 'none';
   }
 
-  // 消したあとの「元に戻す」。保存処理は変えず、既存の addItem で入れ直す（新しい行として先頭に戻る）
+  // 消したあとの「元に戻す」。保存処理は変えず、restoreItem で入れ直す（家族の品物は家族に戻る）
   const undoToast = document.createElement('div');
   undoToast.className = 'undo-toast';
   undoToast.innerHTML = '<span class="undo-msg"></span><button type="button" class="undo-btn">元に戻す</button>';
@@ -1247,8 +1324,9 @@
     undoItem = null;
     toastFishAway();
   }
-  function showUndo(it, verb){
-    undoItem = { name: it.name, category: it.category, verb };
+  // back：「元に戻す」を押したときの処理。なければ品物を入れ直す
+  function showUndo(it, verb, back){
+    undoItem = Object.assign({}, it, { verb, back });
     undoToast.querySelector('.undo-msg').textContent = '「' + it.name + '」を' + verb;
     undoToast.classList.add('show');
     toastFishBring();
@@ -1259,8 +1337,9 @@
     const it = undoItem;
     hideUndo();
     if(!it) return;
+    if(it.back){ it.back(); return; }
     if(it.verb === '買ったよ') historyUnbuy(it.name);
-    addItem(it.name, it.category);
+    restoreItem(it);
   });
 
   function popBubbles(rect){
@@ -1495,7 +1574,11 @@
       openEditSheet(id);
       return;
     }
-    if(action === 'delete'){
+    if(action === 'family'){
+      if(li.classList.contains('removing') || removingIds.has(id)) return;
+      if(Date.now() - lastSwipeAt < 400) return;
+      toggleFamily(id);
+    } else if(action === 'delete'){
       deleteItem(id);
     } else if(action === 'toggle'){
       const it = items.find(i => i.id === id);
@@ -1587,6 +1670,235 @@
     const li = select.closest('li.item');
     changeCategory(li.dataset.id, select.value);
   });
+
+  // ============== 家族共有（参加者の画面） ==============
+  const memBtn = document.getElementById('memBtn');
+  const famSheet = document.createElement('div');
+  famSheet.className = 'edit-sheet fam-sheet';
+  famSheet.innerHTML = '<div class="edit-card" role="dialog" aria-modal="true" aria-labelledby="famTitle"></div>';
+  document.body.appendChild(famSheet);
+  const famCard = famSheet.firstChild;
+  let famView = '', famWorking = false, famName = '';
+  try{ famName = localStorage.getItem('shopping_my_name') || ''; }catch(e){}
+  const IS_PHONE = /iPhone|iPad|iPod|Android/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+
+  function inviteText(){
+    const url = location.origin + location.pathname.replace(/[^\/]*$/, '') + '?invite=1&openExternalBrowser=1';
+    return 'めだかさまの買い物リストを一緒に使いませんか？\nアプリの左上の「参加者」を押して合言葉を入力してください。\nアプリ：' + url + '\n合言葉：' + fam.pass;
+  }
+  // LINEの文を丸ごと貼っても、合言葉だけを読み取る
+  function passFrom(text){
+    const m = text.match(/合言葉[：:]\s*([^\n]+)/);
+    return (m ? m[1] : text).trim();
+  }
+
+  function famHtml(view){
+    const head = t => `<div class="fam-head"><h2 id="famTitle">${t}</h2><button type="button" class="fam-x" data-fam="close" aria-label="閉じる">✕</button></div>`;
+    const err = '<p class="fam-err" role="alert"></p>';
+    const nameBox = `<label for="famName">自分の名前</label><input type="text" id="famName" maxlength="12" autocomplete="off" value="${escapeHtml(famName).replace(/"/g, '&quot;')}">`;
+    if(view === 'join') return head('家族のリストに参加') + `<p>LINEで届いた合言葉を入れてください。</p>
+      <label for="famPass">合言葉</label><input type="text" id="famPass" autocomplete="off" autocapitalize="off" autocorrect="off">${nameBox}${err}
+      <button type="button" class="fam-main" data-fam="join">参加</button>
+      <button type="button" class="fam-quiet" data-fam="start">招待されていない人は、自分から始める</button>`;
+    if(view === 'start') return head('自分から始める') + `<p>合言葉を決めて、家族に送ります。同じ合言葉を入れた人とリストを共有します。</p>${nameBox}
+      <label for="famPass">合言葉（4文字以上）</label><input type="text" id="famPass" maxlength="40" placeholder="例：めだか5ひき" autocomplete="off" autocapitalize="off" autocorrect="off">${err}
+      <button type="button" class="fam-main" data-fam="create">招待文を作る</button>`;
+    if(view === 'members') return head('参加者') + `<ul class="fam-list">${fam.members.map(m => `<li><b>${escapeHtml(m.name)}</b>${m.me ? '<small>（自分）</small>' : ''}</li>`).join('')}</ul>
+      <button type="button" class="fam-main fam-line" data-fam="invite">招待</button>
+      <button type="button" class="fam-quiet" data-fam="leaveask">共有をやめる</button>`;
+    if(view === 'invite') return head('招待') + `<div class="fam-msg">${escapeHtml(inviteText())}</div>` + (IS_PHONE
+      ? `<a class="fam-main fam-line" target="_blank" rel="noopener" href="https://line.me/R/share?text=${encodeURIComponent(inviteText())}">LINEで招待</a><p class="fam-note">押すとLINEが開き、送る相手を選べます。</p><button type="button" class="fam-quiet" data-fam="copy">文をコピーする</button>`
+      : '<button type="button" class="fam-main fam-line" data-fam="copy">招待文をコピーする</button><p class="fam-note">コピーした文を、LINEなどに貼って送ってください。</p>');
+    if(view === 'leave') return head('共有をやめますか？') + `<p>家族の品物は、この端末から見えなくなります。ほかの人の画面には残ります。同じ合言葉を入れれば、また参加できます。</p>${err}
+      <button type="button" class="fam-main" data-fam="leave">共有をやめる</button>
+      <button type="button" class="fam-quiet" data-fam="back">やめずに戻る</button>`;
+    return '';
+  }
+  function showFam(view){
+    famView = view;
+    famCard.innerHTML = famHtml(view);
+    if(!famSheet.classList.contains('show')){ lockPageScroll(); famSheet.classList.add('show'); }
+    fitFamSheet();
+  }
+  function closeFam(){
+    if(!famSheet.classList.contains('show')) return;
+    if(document.activeElement) document.activeElement.blur();
+    famSheet.classList.remove('show');
+    famSheet.style.top = ''; famSheet.style.height = ''; famSheet.style.bottom = '';
+    unlockPageScroll();
+    memBtn.focus({ preventScroll: true });
+  }
+  function fitFamSheet(){
+    const vv = window.visualViewport;
+    if(!vv || !famSheet.classList.contains('show')) return;
+    famSheet.style.top = vv.offsetTop + 'px';
+    famSheet.style.height = vv.height + 'px';
+    famSheet.style.bottom = 'auto';
+  }
+  if(window.visualViewport){
+    window.visualViewport.addEventListener('resize', fitFamSheet);
+    window.visualViewport.addEventListener('scroll', fitFamSheet);
+  }
+  function famError(text){
+    const el = famCard.querySelector('.fam-err');
+    if(el) el.textContent = text;
+  }
+  async function submitFamily(how){
+    if(famWorking) return;
+    const name = famCard.querySelector('#famName').value.trim();
+    const raw = famCard.querySelector('#famPass').value.trim();
+    const pass = how === 'join' ? passFrom(raw) : raw;
+    if(!pass){ famError('合言葉を入れてください'); return; }
+    if(how === 'create' && [...pass.normalize('NFKC').replace(/\s/g, '')].length < 4){ famError('4文字以上で決めてください'); return; }
+    if(!name){ famError('自分の名前を入れてください'); return; }
+    famName = name;
+    try{ localStorage.setItem('shopping_my_name', name); }catch(e){}
+    await famWork(()=> enterFamily(how, pass, name), ()=>{
+      if(how === 'create') showFam('invite');
+      else { closeFam(); showToast('家族に参加しました'); }
+    });
+  }
+  async function famWork(run, done){
+    if(famWorking) return;
+    famWorking = true;
+    famError('');
+    const btn = famCard.querySelector('.fam-main');
+    btn.disabled = true;
+    const error = await run();
+    famWorking = false;
+    btn.disabled = false;
+    familyChanged();
+    if(error){ famError(error); if(!famSheet.classList.contains('show')) showToast(error); }
+    else done();
+  }
+  async function copyText(text){
+    try{ await navigator.clipboard.writeText(text); return true; }
+    catch(e){
+      const t = document.createElement('textarea');
+      t.value = text; t.style.cssText = 'position:fixed;top:0;opacity:0';
+      document.body.appendChild(t); t.select();
+      let ok = false;
+      try{ ok = document.execCommand('copy'); }catch(err){}
+      t.remove();
+      return ok;
+    }
+  }
+  famSheet.addEventListener('click', async (e)=>{
+    if(e.target === famSheet){ if(!famWorking) closeFam(); return; }
+    const act = e.target.closest('[data-fam]')?.dataset.fam;
+    if(!act || famWorking) return;
+    if(act === 'close') closeFam();
+    else if(act === 'start') showFam('start');
+    else if(act === 'join' || act === 'create') submitFamily(act);
+    else if(act === 'invite') showFam('invite');
+    else if(act === 'leaveask') showFam('leave');
+    else if(act === 'back') showFam('members');
+    else if(act === 'leave') famWork(leaveFamily, ()=>{ closeFam(); showToast('共有をやめました'); });
+    else if(act === 'copy') showToast(await copyText(inviteText()) ? '招待文をコピーしました' : 'コピーできませんでした。文を長押ししてコピーしてください');
+  });
+  famSheet.addEventListener('keydown', (e)=>{
+    if(e.key === 'Escape' && !famWorking) closeFam();
+    if(e.key === 'Enter' && !e.isComposing && e.target.tagName === 'INPUT'){ e.preventDefault(); submitFamily(famView === 'start' ? 'create' : 'join'); }
+  });
+  memBtn.addEventListener('click', ()=>{
+    hideUndo();
+    showFam(fam ? 'members' : 'join');
+    syncFamily();
+  });
+  // 参加・退出・ほかの人の参加があったとき（store-family.js からも呼ばれる）
+  function familyChanged(){
+    memBtn.textContent = '参加者' + (fam ? ' ' + fam.members.length : '');
+    if(!famSheet.classList.contains('show') || famWorking) return;
+    if(!fam && ['members', 'invite', 'leave'].includes(famView)) closeFam();
+    else if(fam && famView === 'members') showFam('members');
+  }
+
+  // 一覧の「＋家族」「✓ 家族」
+  async function toggleFamily(id){
+    const it = items.find(i => i.id === id);
+    if(!it || !fam || famBusy.has(id)) return;
+    const toFam = !it.fam;
+    famBusy.add(id);
+    render();
+    const ok = await (toFam ? shareItem(id) : unshareItem(id));
+    famBusy.delete(id);
+    refreshItems(true);
+    if(!ok){ if(fam) showToast('通信できなかったので、変えられませんでした'); return; }
+    showUndo(it, toFam ? '家族に追加したよ' : '家族から外したよ', ()=> toggleFamily(id));
+  }
+
+  // 以前の保存先に品物が残っていれば、「入れる」で自分用として端末に移す
+  const oldBanner = document.getElementById('oldBanner');
+  async function checkOldRows(){
+    const have = new Set(items.map(i => i.id));
+    let done = '';
+    try{ done = localStorage.getItem('shopping_old_done') || ''; }catch(e){}
+    if(done) return;
+    const rows = (await oldRows()).filter(r => !have.has(r.id));
+    if(!rows.length) return;
+    document.getElementById('oldText').textContent = '前のリストの品物が' + rows.length + '件あります';
+    oldBanner.style.display = 'flex';
+    document.getElementById('oldBtn').onclick = ()=>{
+      if(!importRows(rows)){ showToast('入れられませんでした。もう一度試してください'); return; }
+      try{ localStorage.setItem('shopping_old_done', '1'); }catch(e){}
+      oldBanner.style.display = 'none';
+      showToast(rows.length + '件を、この端末のリストに入れました');
+    };
+  }
+
+  // ============== 招待のURLから開いたときの「ホーム画面に追加」の案内 ==============
+  const guideEl = document.createElement('div');
+  guideEl.className = 'guide';
+  document.body.appendChild(guideEl);
+  const GUIDE_ICONS = { dots:'<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>', menu:'<path d="M4 7h16M4 12h16M4 17h10"/>', share:'<path d="M8 9H5v12h14V9h-3M12 15V2M8 6l4-4 4 4"/>', down:'<path d="M5 9l7 7 7-7"/>', plus:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/>', ok:'<path d="M4 12l6 6L20 6"/>' };
+  const GUIDE_LAST = [
+    ['<em>「表示を増やす」</em>を押す', '下の段の右はし。ないときは次へ進んでね', 'down'],
+    ['<em>「ホーム画面に追加」</em>を押す', '見つからないときは、下へスクロールしてね', 'plus'],
+    ['右上の<em>「追加」</em>で完成！', '「Webアプリとして開く」が出たら、オンのままにしてね', 'ok']];
+  const GUIDES = {
+    safari: ['iPhoneのSafari', [['アドレスの左の<em>「≡」</em>を押す', '右下に「…」があるときは、そこを押してね', 'menu'], ['<em>「共有」</em>を押す', '', 'share'], ...GUIDE_LAST]],
+    chrome: ['iPhoneのChrome', [['アドレスの横の<em>共有</em>を押す', '四角に↑のボタン', 'share'], ...GUIDE_LAST]],
+    android: ['Android', [['<em>「ホーム画面に追加」</em>を押す', '下にボタンがないときは、右上の「⋮」の中にあるよ', 'plus'], ['<em>「インストール」</em>か<em>「追加」</em>を押して完成！', '', 'ok']]],
+    line: ['LINEの中', [['<em>「⋮」</em>を押す', '画面の右下か右上にあるボタン', 'dots'], ['<em>「ブラウザで開く」</em>を押す', '開いた画面に、続きの案内が出るよ', 'share']]]
+  };
+  function guideKind(){
+    const ua = navigator.userAgent;
+    if(navigator.standalone || matchMedia('(display-mode: standalone)').matches || !IS_PHONE) return '';
+    if(/\bLine\//.test(ua)) return 'line';
+    if(/Android/.test(ua)) return 'android';
+    return /CriOS/.test(ua) ? 'chrome' : 'safari';
+  }
+  function updateGuideInstall(){
+    const b = guideEl.querySelector('#guideInstall');
+    if(b) b.hidden = !deferredPrompt;
+  }
+  function showGuide(kind){
+    const [name, steps] = GUIDES[kind];
+    guideEl.innerHTML = `<div class="guide-in" role="dialog" aria-modal="true" aria-label="ホーム画面に追加する案内">
+      <img class="guide-fish" src="${charSrc('medaka-kihon', 'c12')}" alt=""><h2>買い物リストを<b>アプリみたいに使おう！</b></h2><p class="guide-kind guide-kind--${kind}">${name}のばあい</p>
+      <ol>${steps.map((s, i) => `<li><i>${i + 1}</i><div>${s[0]}${s[1] ? `<small>${s[1]}</small>` : ''}</div><svg viewBox="0 0 24 24" aria-hidden="true">${GUIDE_ICONS[s[2]]}</svg></li>`).join('')}</ol>
+      ${kind === 'android' ? '<button type="button" class="fam-main" id="guideInstall" hidden>ホーム画面に追加</button>' : ''}
+      ${kind === 'line' ? '' : '<div class="guide-done"><img src="icons/icon-192.png" alt=""><span>できたアイコンから開いて、左上の「参加者」にLINEの合言葉を入れてね</span></div>'}
+      <button type="button" class="fam-quiet" id="guideClose">案内を閉じる</button></div>`;
+    lockPageScroll();
+    guideEl.classList.add('show');
+    guideEl.querySelector('#guideClose').addEventListener('click', ()=>{ guideEl.classList.remove('show'); unlockPageScroll(); });
+    const b = guideEl.querySelector('#guideInstall');
+    if(b) b.addEventListener('click', askInstall);
+    updateGuideInstall();
+  }
+
+  function setupFamily(){
+    if(!FAMILY_ON) return;
+    document.body.classList.add('has-mem');
+    memBtn.hidden = document.getElementById('memFish').hidden = false;
+    familyChanged();
+    checkOldRows();
+    let invited = false;
+    try{ invited = new URLSearchParams(location.search).has('invite'); }catch(e){}
+    const kind = invited && guideKind();
+    if(kind) showGuide(kind);
+  }
 
   const categorySelect = document.getElementById('categorySelect');
   categorySelect.innerHTML = CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
@@ -1765,11 +2077,13 @@
   });
 
   async function init(){
-    items = (await loadItems()) || [];
-    render();
+    await null; // このあとの定義がすべて済んでから始める
+    fixOldIds();
+    refreshItems(true);
     setupTapBounce();
     setupDraggableChars();
     setupSwipeDelete();
+    setupFamily();
     startSync();
   }
   init();
@@ -1787,7 +2101,6 @@
   }
 
   // Install prompt (Android/Chrome)
-  let deferredPrompt;
   const installBanner = document.getElementById('installBanner');
   const installBtn = document.getElementById('installBtn');
 
@@ -1795,15 +2108,18 @@
     e.preventDefault();
     deferredPrompt = e;
     installBanner.style.display = 'flex';
+    updateGuideInstall();
   });
 
-  installBtn.addEventListener('click', async ()=>{
+  async function askInstall(){
     if(!deferredPrompt) return;
     deferredPrompt.prompt();
     await deferredPrompt.userChoice;
     deferredPrompt = null;
     installBanner.style.display = 'none';
-  });
+    updateGuideInstall();
+  }
+  installBtn.addEventListener('click', askInstall);
 
   window.addEventListener('appinstalled', ()=>{
     installBanner.style.display = 'none';
@@ -2040,7 +2356,7 @@
   // ============== 古い版を開いたままにしない ==============
   // 更新するたびに APP_VERSION を上げる（CLAUDE.md 参照）。画面には何も出さない。
   // 公開中のページの APP_VERSION と違えば、操作中でないときに黙って新しい版へ切り替える。
-  const APP_VERSION = '2026.12.23-4';
+  const APP_VERSION = '2026.12.25-1';
   (function keepLatestVersion(){
     // 切り替えのために付けた ?v= をアドレスから外す
     try{
@@ -2069,7 +2385,8 @@
       if(editingId) return true;                                  // 名前の編集中
       if(removingIds.size > 0) return true;                       // 完了の動きの途中
       if(document.querySelector('li.item.swiping')) return true;  // スワイプ中
-      try{ if(pendingAdds > 0 || pendingEdits > 0) return true; }catch(e){} // 同期版：保存の通信中
+      if(pendingOps > 0 || famBusy.size > 0) return true;         // 家族の品物を通信中
+      if(famSheet.classList.contains('show') || guideEl.classList.contains('show')) return true; // 参加者の画面・案内を開いている
       return false;
     }
 
