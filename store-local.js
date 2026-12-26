@@ -16,6 +16,7 @@ function readAll(){
 function writeAll(all){
   try{
     localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+    chloeSoon();
     return true;
   }catch(err){
     console.error('writeAll failed', err);

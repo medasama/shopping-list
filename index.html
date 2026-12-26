@@ -1211,10 +1211,11 @@
     document.querySelectorAll('img[data-nm]').forEach(function(img){ img.src = charSrc('', img.dataset.nm); });
   }
 </script>
-<!-- この3つのどれかを変えたら ?v= を上げる（古いファイルと組み合わさらないように） -->
-<script src="config.js?v=2"></script>
-<script src="store-local.js?v=2"></script>
-<script src="store-family.js?v=2"></script>
+<!-- この4つのどれかを変えたら ?v= を上げる（古いファイルと組み合わさらないように） -->
+<script src="config.js?v=3"></script>
+<script src="store-local.js?v=3"></script>
+<script src="store-family.js?v=3"></script>
+<script src="store-chloe.js?v=3"></script>
 <script>
   const CATEGORIES = ['食品','日用品','その他'];
 
@@ -1701,16 +1702,31 @@
     const head = t => `<div class="fam-head"><h2 id="famTitle">${t}</h2><button type="button" class="fam-x" data-fam="close" aria-label="閉じる">✕</button></div>`;
     const err = '<p class="fam-err" role="alert"></p>';
     const nameBox = `<label for="famName">自分の名前</label><input type="text" id="famName" maxlength="12" autocomplete="off" value="${escapeHtml(famName).replace(/"/g, '&quot;')}">`;
+    const chloeLink = '<button type="button" class="fam-quiet" data-fam="chloe">クロエとの接続' + (chloe ? '（接続中）' : '') + '</button>';
+    if(view === 'chloe') return head('クロエとの接続') + (chloe
+      ? `<ul class="fam-list"><li>最後に送った日時<small>${whenText(chloe.synced_at)}</small></li><li>クロエが最後に読んだ日時<small>${whenText(chloe.read_at)}</small></li></ul>
+        <p class="fam-note">写しが新しくなるのは、このアプリを開いている間だけです。</p>${err}
+        <button type="button" class="fam-main" data-fam="chloeguide">クロエへの説明文をコピー</button>
+        <button type="button" class="fam-quiet" data-fam="chloerekey">鍵を作り直す（前の鍵は使えなくなります）</button>
+        <button type="button" class="fam-quiet" data-fam="chloestop">接続を止めて、写しを消す</button>`
+      : `<p>許可すると、この端末に見えている品物（自分用と家族）の写しをサーバーに置き、Museのクロエが読めるようになります。</p>
+        <p class="fam-note">送るのは品名・カテゴリ・自分用か家族か・追加した日時だけです。合言葉と参加者の名前は送りません。クロエは見るだけで、リストは変えられません。いつでも止められます。</p>${err}
+        <button type="button" class="fam-main" data-fam="chloeon">許可する</button>`);
+    if(view === 'chloekey') return head('クロエ用の鍵') + `<p><b>チャットには貼らず、Museの安全な入力欄に入れてください。</b>この鍵が見られるのは今だけです。</p>
+      <div class="fam-msg">${escapeHtml(chloeNewKey)}</div>
+      <button type="button" class="fam-main" data-fam="chloecopy">鍵をコピーする</button>
+      <button type="button" class="fam-main fam-sub" data-fam="chloeguide">クロエへの説明文をコピー</button>
+      <p class="fam-note">説明文に鍵は入っていないので、チャットに貼って大丈夫です。</p>`;
     if(view === 'join') return head('リストに参加') + `<p>LINEで届いた合言葉を入れてください。</p>
       <label for="famPass">合言葉</label><input type="text" id="famPass" autocomplete="off" autocapitalize="off" autocorrect="off">${nameBox}${err}
       <button type="button" class="fam-main" data-fam="join">参加</button>
-      <button type="button" class="fam-main fam-sub" data-fam="start">ほかの人を招待</button>`;
+      <button type="button" class="fam-main fam-sub" data-fam="start">ほかの人を招待</button>${chloeLink}`;
     if(view === 'start') return head('ほかの人を招待') + `<p>合言葉を決めると、LINEで送る招待文ができます。同じ合言葉を入れた人とリストを共有します。</p>${nameBox}
       <label for="famPass">合言葉（4文字以上）</label><input type="text" id="famPass" maxlength="40" placeholder="例：めだか5ひき" autocomplete="off" autocapitalize="off" autocorrect="off">${err}
       <button type="button" class="fam-main" data-fam="create">招待文を作る</button>`;
     if(view === 'members') return head('参加者') + `<ul class="fam-list">${fam.members.map(m => `<li><b>${escapeHtml(m.name)}</b>${m.me ? '<small>（自分）</small>' : ''}</li>`).join('')}</ul>
       <button type="button" class="fam-main fam-line" data-fam="invite">招待</button>
-      <button type="button" class="fam-quiet" data-fam="leaveask">共有をやめる</button>`;
+      <button type="button" class="fam-quiet" data-fam="leaveask">共有をやめる</button>${chloeLink}`;
     if(view === 'invite') return head('招待') + `<div class="fam-msg">合言葉：<b>${escapeHtml(fam.pass)}</b></div>` +
       [['new', 'はじめての人に送る', 'アプリのリンクと合言葉を送ります。'], ['app', 'アプリがある人に送る', 'リンクは付けずに、合言葉を送ります。']].map(([kind, label, note]) => IS_PHONE
         ? `<a class="fam-main fam-line" target="_blank" rel="noopener" href="https://line.me/R/share?text=${encodeURIComponent(inviteText(kind))}">${label}</a><p class="fam-note">${note}<button type="button" class="fam-copy" data-fam="copy" data-kind="${kind}">文をコピー</button></p>`
@@ -1721,7 +1737,20 @@
       <button type="button" class="fam-quiet" data-fam="back">やめずに戻る</button>`;
     return '';
   }
+  let chloeNewKey = '';
+  function whenText(t){
+    return t ? new Date(t).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'まだ';
+  }
+  // 写しを送り終えたとき・接続が切れたとき（store-chloe.js から呼ばれる）
+  function chloeChanged(){
+    if(famView === 'chloe' && famSheet.classList.contains('show') && !famWorking) showFam('chloe');
+  }
+  async function chloeKeyFrom(run){
+    let r = {};
+    await famWork(async ()=> (r = await run()).error || '', ()=>{ chloeNewKey = r.key; showFam('chloekey'); });
+  }
   function showFam(view){
+    if(view !== 'chloekey') chloeNewKey = '';
     famView = view;
     famCard.innerHTML = famHtml(view);
     if(!famSheet.classList.contains('show')){ lockPageScroll(); famSheet.classList.add('show'); }
@@ -1731,6 +1760,7 @@
     if(!famSheet.classList.contains('show')) return;
     if(document.activeElement) document.activeElement.blur();
     famSheet.classList.remove('show');
+    if(chloeNewKey){ chloeNewKey = ''; famCard.innerHTML = ''; }
     famSheet.style.top = ''; famSheet.style.height = ''; famSheet.style.bottom = '';
     unlockPageScroll();
     memBtn.focus({ preventScroll: true });
@@ -1798,6 +1828,12 @@
     else if(act === 'start') showFam('start');
     else if(act === 'join' || act === 'create') submitFamily(act);
     else if(act === 'invite') showFam('invite');
+    else if(act === 'chloe'){ showFam('chloe'); pushChloe(); }
+    else if(act === 'chloeon') chloeKeyFrom(connectChloe);
+    else if(act === 'chloerekey') chloeKeyFrom(rekeyChloe);
+    else if(act === 'chloestop') famWork(disconnectChloe, ()=>{ showFam('chloe'); showToast('接続を止めて、写しを消しました'); });
+    else if(act === 'chloecopy') showToast(await copyText(chloeNewKey) ? '鍵をコピーしました' : 'コピーできませんでした。鍵を長押ししてコピーしてください');
+    else if(act === 'chloeguide') showToast(await copyText(chloeGuideText()) ? '説明文をコピーしました' : 'コピーできませんでした');
     else if(act === 'leaveask') showFam('leave');
     else if(act === 'back') showFam('members');
     else if(act === 'leave') famWork(leaveFamily, ()=>{ closeFam(); showToast('共有をやめました'); });
@@ -2092,6 +2128,7 @@
     setupSwipeDelete();
     setupFamily();
     startSync();
+    startChloe();
   }
   init();
 
@@ -2363,7 +2400,7 @@
   // ============== 古い版を開いたままにしない ==============
   // 更新するたびに APP_VERSION を上げる（CLAUDE.md 参照）。画面には何も出さない。
   // 公開中のページの APP_VERSION と違えば、操作中でないときに黙って新しい版へ切り替える。
-  const APP_VERSION = '2026.12.26-2';
+  const APP_VERSION = '2026.12.26-3';
   (function keepLatestVersion(){
     // 切り替えのために付けた ?v= をアドレスから外す
     try{

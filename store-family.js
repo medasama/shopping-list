@@ -31,20 +31,24 @@ function saveFamily(){
   try{
     if(fam) localStorage.setItem(FAMILY_KEY, JSON.stringify(fam));
     else localStorage.removeItem(FAMILY_KEY);
+    chloeSoon();
     return true;
   }catch(e){ console.error('saveFamily failed', e); return false; }
 }
 
 // サーバーの関数を呼ぶ。失敗は { error: 種類 } で返し、例外は投げない
-async function familyCall(name, args){
+// leaving：画面を閉じるときも最後まで送る
+function familyCall(name, args){ return rpcCall('family_' + name, args); }
+async function rpcCall(name, args, leaving){
   const ctl = new AbortController();
   const timer = setTimeout(()=> ctl.abort(), 15000);
   try{
-    const res = await fetch(APP_CONFIG.supabaseUrl + '/rest/v1/rpc/family_' + name, {
+    const res = await fetch(APP_CONFIG.supabaseUrl + '/rest/v1/rpc/' + name, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', apikey: APP_CONFIG.supabaseKey },
       body: JSON.stringify(args),
-      signal: ctl.signal
+      signal: ctl.signal,
+      keepalive: !!leaving
     });
     if(res.status === 404) return { error: 'ready' };
     if(!res.ok) return { error: 'net' };
