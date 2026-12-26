@@ -1,94 +1,37 @@
-// 端末内保存版の保存処理。config.js の storage が 'supabase' 以外のときに読み込まれる。
-// 外部には接続しない。index.html 側の items / removingIds / justAddedId / render を使う。
+// 自分用の品物の保存処理（この端末の中だけ。外部には送らない）。
+// 画面から呼ぶ処理（追加・買えた・消すなど）は store-family.js にあり、自分用の品物のときにここを使う。
 const STORAGE_KEY = 'shopping_items';
 
 function readAll(){
   try{
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : [];
+    const a = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    return Array.isArray(a) ? a : [];
   }catch(err){
     console.error('readAll failed', err);
     return [];
   }
 }
 
+// 保存できたら true
 function writeAll(all){
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
-}
-
-function loadItems(){
-  return readAll()
-    .filter(i => !i.checked)
-    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-}
-
-// index.html の呼び出し側は Promise<boolean>（保存できたか）を期待する
-async function addItem(name, category){
-  if(!name.trim()) return true;
-  const all = readAll();
-  const newItem = {
-    id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())),
-    name: name.trim(),
-    category: category || '食品',
-    checked: false,
-    created_at: new Date().toISOString()
-  };
-  all.unshift(newItem);
-  writeAll(all);
-  justAddedId = newItem.id;
-  items.unshift(newItem);
-  render();
-  return true;
-}
-
-function completeItem(id){
-  if(removingIds.has(id)) return;
-  const it = items.find(i => i.id === id);
-  if(!it) return;
-  removingIds.add(id);
-  render();
-  const all = readAll();
-  const idx = all.findIndex(i => i.id === id);
-  if(idx !== -1){ all[idx].checked = true; writeAll(all); }
-  setTimeout(()=>{
-    writeAll(readAll().filter(i => i.id !== id));
-    items = items.filter(i => i.id !== id);
-    removingIds.delete(id);
-    render();
-  }, 500);
-}
-
-function changeCategory(id, newCategory){
-  const it = items.find(i => i.id === id);
-  if(!it || it.category === newCategory) return;
-  it.category = newCategory;
-  render();
-  const catEl = listEl.querySelector(`li[data-id="${id}"] .item-cat`);
-  if(catEl){
-    catEl.classList.add('cat-pulse');
-    catEl.addEventListener('animationend', ()=> catEl.classList.remove('cat-pulse'), { once:true });
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+    return true;
+  }catch(err){
+    console.error('writeAll failed', err);
+    showToast('この端末に保存できませんでした');
+    return false;
   }
-  const all = readAll();
-  const idx = all.findIndex(i => i.id === id);
-  if(idx !== -1){ all[idx].category = newCategory; writeAll(all); }
 }
 
-function renameItem(id, newName){
-  const it = items.find(i => i.id === id);
-  if(!it || !newName || it.name === newName) return;
-  it.name = newName;
-  render();
-  const all = readAll();
-  const idx = all.findIndex(i => i.id === id);
-  if(idx !== -1){ all[idx].name = newName; writeAll(all); }
+function localPut(it){
+  const all = readAll().filter(i => i.id !== it.id);
+  all.unshift(it);
+  return writeAll(all);
 }
-
-function deleteItem(id){
-  items = items.filter(i => i.id !== id);
-  removingIds.delete(id);
-  render();
-  writeAll(readAll().filter(i => i.id !== id));
+function localPatch(id, patch){
+  return writeAll(readAll().map(i => i.id === id ? Object.assign({}, i, patch) : i));
 }
-
-// 端末内保存では、同期するものがない
-function startSync(){}
+function localRemove(id){
+  return writeAll(readAll().filter(i => i.id !== id));
+}
