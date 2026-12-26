@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shopping-list-v40';
+const CACHE_NAME = 'shopping-list-v41';
 const STATIC_ASSETS = [
   './manifest.json',
   './icons/icon-192.png',
