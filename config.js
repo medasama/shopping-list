@@ -3,6 +3,8 @@
 window.APP_CONFIG = {
   supabaseUrl: 'https://edfrjxjdzxutcjeayfac.supabase.co',
   supabaseKey: 'sb_publishable_GVtanlT_gDwSEQSsZPC_NQ_nEK-60x2',
+  // 招待文に入れる短いアドレス（同じアプリ。どのアドレスから開いても、同じ合言葉なら同じ家族のリストになる）
+  inviteUrl: 'https://medaka-list.vercel.app/',
   // 以前の保存先から品物を移すための設定。このURLで開いたときだけ「前のリスト」を探す
   oldTable: 'shopping_items',
   oldHost: 'shopping-list-h9vx.vercel.app'

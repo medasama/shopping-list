@@ -1211,9 +1211,9 @@
   }
 </script>
 <!-- この3つのどれかを変えたら ?v= を上げる（古いファイルと組み合わさらないように） -->
-<script src="config.js?v=1"></script>
-<script src="store-local.js?v=1"></script>
-<script src="store-family.js?v=1"></script>
+<script src="config.js?v=2"></script>
+<script src="store-local.js?v=2"></script>
+<script src="store-family.js?v=2"></script>
 <script>
   const CATEGORIES = ['食品','日用品','その他'];
 
@@ -1684,7 +1684,8 @@
   const IS_PHONE = /iPhone|iPad|iPod|Android/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 
   function inviteText(){
-    const url = location.origin + location.pathname.replace(/[^\/]*$/, '') + '?invite=1&openExternalBrowser=1';
+    // openExternalBrowser=1 は、LINEの中ではなくSafariやChromeで開くための指定（LINEの機能）。案内を出す目印も兼ねる
+    const url = (APP_CONFIG.inviteUrl || location.origin + location.pathname.replace(/[^\/]*$/, '')) + '?openExternalBrowser=1';
     return 'めだかさまの買い物リストを一緒に使いませんか？\nアプリの左上の「参加者」を押して合言葉を入力してください。\nアプリ：' + url + '\n合言葉：' + fam.pass;
   }
   // LINEの文を丸ごと貼っても、合言葉だけを読み取る
@@ -1896,7 +1897,7 @@
     familyChanged();
     checkOldRows();
     let invited = false;
-    try{ invited = new URLSearchParams(location.search).has('invite'); }catch(e){}
+    try{ const q = new URLSearchParams(location.search); invited = q.has('openExternalBrowser') || q.has('invite'); }catch(e){}
     const kind = invited && guideKind();
     if(kind) showGuide(kind);
   }
@@ -2357,7 +2358,7 @@
   // ============== 古い版を開いたままにしない ==============
   // 更新するたびに APP_VERSION を上げる（CLAUDE.md 参照）。画面には何も出さない。
   // 公開中のページの APP_VERSION と違えば、操作中でないときに黙って新しい版へ切り替える。
-  const APP_VERSION = '2026.12.25-2';
+  const APP_VERSION = '2026.12.26-1';
   (function keepLatestVersion(){
     // 切り替えのために付けた ?v= をアドレスから外す
     try{
