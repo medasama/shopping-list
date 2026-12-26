@@ -1212,10 +1212,10 @@
   }
 </script>
 <!-- この4つのどれかを変えたら ?v= を上げる（古いファイルと組み合わさらないように） -->
-<script src="config.js?v=3"></script>
-<script src="store-local.js?v=3"></script>
-<script src="store-family.js?v=3"></script>
-<script src="store-chloe.js?v=3"></script>
+<script src="config.js?v=4"></script>
+<script src="store-local.js?v=4"></script>
+<script src="store-family.js?v=4"></script>
+<script src="store-chloe.js?v=4"></script>
 <script>
   const CATEGORIES = ['食品','日用品','その他'];
 
@@ -1705,14 +1705,20 @@
     // つないでいる端末にだけ出す。ほかの人には見せない（最初に開く方法は openChloeWord）
     const chloeLink = chloe ? '<button type="button" class="fam-quiet" data-fam="chloe">クロエとの接続（接続中）</button>' : '';
     if(view === 'chloe') return head('クロエとの接続') + (chloe
-      ? `<ul class="fam-list"><li>最後に送った日時<small>${whenText(chloe.synced_at)}</small></li><li>クロエが最後に読んだ日時<small>${whenText(chloe.read_at)}</small></li></ul>
-        <p class="fam-note">写しが新しくなるのは、このアプリを開いている間だけです。</p>${err}
+      ? `<ul class="fam-list"><li>最後に送った日時<small>${whenText(chloe.synced_at)}</small></li><li>クロエが最後に読んだ日時<small>${whenText(chloe.read_at)}</small></li>
+        <li>クロエの編集<small>${chloe.can_edit ? '許可しています' : '許可していません（見るだけ）'}</small></li></ul>
+        <p class="fam-note">${chloe.can_edit ? 'クロエが頼まれた追加と削除は、このアプリを開いている間に反映します。' : '写しが新しくなるのは、このアプリを開いている間だけです。'}</p>${err}
         <button type="button" class="fam-main" data-fam="chloeguide">クロエへの説明文をコピー</button>
+        <button type="button" class="fam-main fam-sub" data-fam="chloeedit">${chloe.can_edit ? '編集の許可を止める' : '編集を許可する'}</button>
+        <button type="button" class="fam-main fam-sub" data-fam="chloelog">変更履歴と取り消し</button>
         <button type="button" class="fam-quiet" data-fam="chloerekey">鍵を作り直す（前の鍵は使えなくなります）</button>
-        <button type="button" class="fam-quiet" data-fam="chloestop">接続を止めて、写しを消す</button>`
+        <button type="button" class="fam-quiet" data-fam="chloestop">接続を止めて、写しと変更履歴を消す</button>`
       : `<p>許可すると、この端末に見えている品物（自分用と家族）の写しをサーバーに置き、Museのクロエが読めるようになります。</p>
-        <p class="fam-note">送るのは品名・カテゴリ・自分用か家族か・追加した日時だけです。合言葉と参加者の名前は送りません。クロエは見るだけで、リストは変えられません。いつでも止められます。</p>${err}
+        <p class="fam-note">送るのは品名・カテゴリ・自分用か家族か・追加した日時だけです。合言葉と参加者の名前は送りません。品物の追加と削除は、あとで編集を許可したときだけできます。いつでも止められます。</p>${err}
         <button type="button" class="fam-main" data-fam="chloeon">許可する</button>`);
+    if(view === 'chloelog') return head('変更履歴') + `<p class="fam-note">クロエからの変更を30日分残しています。</p>${err}
+      ${!chloeLog ? '<p>読み込んでいます…</p>' : chloeLog.length ? `<ul class="fam-list">${chloeLog.map(chloeLogRow).join('')}</ul>` : '<p>まだ変更はありません。</p>'}
+      <button type="button" class="fam-main" data-fam="chloe">戻る</button>`;
     if(view === 'chloekey') return head('クロエ用の鍵') + `<p><b>チャットには貼らず、Museの安全な入力欄に入れてください。</b>この鍵が見られるのは今だけです。</p>
       <div class="fam-msg">${escapeHtml(chloeNewKey)}</div>
       <button type="button" class="fam-main" data-fam="chloecopy">鍵をコピーする</button>
@@ -1745,6 +1751,22 @@
   // 写しを送り終えたとき・接続が切れたとき（store-chloe.js から呼ばれる）
   function chloeChanged(){
     if(famView === 'chloe' && famSheet.classList.contains('show') && !famWorking) showFam('chloe');
+  }
+  let chloeLog = null;
+  function chloeLogRow(c){
+    const what = { add: 'を追加', remove: c.reason === 'bought' ? 'を買えたので消す' : 'を不要なので消す', undo: 'の変更を取り消し' }[c.action];
+    const state = c.undone ? '取り消し済み' : c.status === 'applied' ? '反映済み' : c.status === 'pending' ? '反映待ち' : 'できませんでした：' + (CHLOE_REASONS[c.error] || '');
+    return `<li><b>「${escapeHtml(c.name || '（品名なし）')}」</b>${what}<br><small>${c.scope === 'family' ? '家族' : '自分用'}・${whenText(c.created_at)}・${state}</small>${c.status === 'applied' && !c.undone && c.action !== 'undo'
+      ? `<button type="button" class="fam-copy" data-fam="chloeundo" data-id="${escapeHtml(c.request_id).replace(/"/g, '&quot;')}">取り消す</button>` : ''}</li>`;
+  }
+  async function showChloeLog(){
+    chloeLog = null;
+    showFam('chloelog');
+    const r = await chloeHistory();
+    if(famView !== 'chloelog') return;
+    chloeLog = r.commands || [];
+    showFam('chloelog');
+    if(r.error) famError(r.error);
   }
   async function chloeKeyFrom(run){
     let r = {};
@@ -1830,9 +1852,19 @@
     else if(act === 'join' || act === 'create') submitFamily(act);
     else if(act === 'invite') showFam('invite');
     else if(act === 'chloe'){ showFam('chloe'); pushChloe(); }
+    else if(act === 'chloeedit'){
+      const on = !chloe.can_edit;
+      famWork(()=> setChloeEdit(on), ()=>{ showFam('chloe'); showToast(on ? '編集を許可しました' : '編集の許可を止めました'); });
+    }
+    else if(act === 'chloelog') showChloeLog();
+    else if(act === 'chloeundo'){
+      const id = e.target.closest('[data-id]').dataset.id;
+      let msg = '';
+      await famWork(async ()=>{ msg = await undoChloe(id); return ''; }, ()=>{ showToast(msg); if(chloe) showChloeLog(); else showFam('chloe'); });
+    }
     else if(act === 'chloeon') chloeKeyFrom(connectChloe);
     else if(act === 'chloerekey') chloeKeyFrom(rekeyChloe);
-    else if(act === 'chloestop') famWork(disconnectChloe, ()=>{ showFam('chloe'); showToast('接続を止めて、写しを消しました'); });
+    else if(act === 'chloestop') famWork(disconnectChloe, ()=>{ showFam('chloe'); showToast('接続を止めて、写しと変更履歴を消しました'); });
     else if(act === 'chloecopy') showToast(await copyText(chloeNewKey) ? '鍵をコピーしました' : 'コピーできませんでした。鍵を長押ししてコピーしてください');
     else if(act === 'chloeguide') showToast(await copyText(chloeGuideText()) ? '説明文をコピーしました' : 'コピーできませんでした');
     else if(act === 'leaveask') showFam('leave');
@@ -2414,7 +2446,7 @@
   // ============== 古い版を開いたままにしない ==============
   // 更新するたびに APP_VERSION を上げる（CLAUDE.md 参照）。画面には何も出さない。
   // 公開中のページの APP_VERSION と違えば、操作中でないときに黙って新しい版へ切り替える。
-  const APP_VERSION = '2026.12.26-4';
+  const APP_VERSION = '2026.12.26-5';
   (function keepLatestVersion(){
     // 切り替えのために付けた ?v= をアドレスから外す
     try{
