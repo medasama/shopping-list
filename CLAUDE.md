@@ -41,7 +41,7 @@
    - swimmers（背景と、リストの下で泳ぐめだかさまの絵。data-swim の番号順）、snow（雪）、night（17時〜翌6時の夜の見た目）
 3. 背景が新しいテーマのとき：CSS の「テーマ：xmas」の部分を写して body.ev-新テーマ名 に書き換え（色・ヘッダー・夜の色）、背景の絵は .xm-scene の中に `<div class="xm-bg xm-bg--新テーマ名">` を足し、`body.ev-新テーマ名 .xm-bg--新テーマ名{display:block}` を足す。飾りの絵を作る処理が要れば EVENT_THEMES に足す。
 4. 試し見は `?event=1`（昼）、`?event=1n`（夜）。期間外でも見られる。期間外の画面（`?event=0`）が通常デザインのままかも確かめる。
-5. APP_VERSION と sw.js の CACHE_NAME を上げ、新しい絵を sw.js の STATIC_ASSETS に足す。distribution にもマージする。
+5. APP_VERSION と sw.js の CACHE_NAME を上げ、新しい絵を sw.js の STATIC_ASSETS に足す。
 期間が終わったら何もしなくても通常デザインに戻る。次のイベントで古い絵が要らなくなったら、消す前にTakに聞く。
 
 ## データ処理の変更は先に確認

@@ -977,6 +977,7 @@
   .fam-main.fam-sub{ margin-top:14px; border:2px solid #05a147; background:#fff; color:#04742f; box-shadow:none; }
   .fam-quiet{ display:block; min-height:44px; margin:14px auto 0; padding:0 12px; border:none; background:none; color:#54727f; font:inherit; font-size:14px; text-decoration:underline; cursor:pointer; }
   .fam-sheet .fam-note{ font-size:14px; color:#54727f; }
+  .fam-copy{ min-height:36px; margin-left:4px; padding:0 6px; border:none; background:none; color:inherit; font:inherit; text-decoration:underline; cursor:pointer; }
   .fam-list{ list-style:none; margin:12px 0 0; padding:0; }
   .fam-list li{ padding:11px 4px; border-bottom:1px solid var(--line); }
   .fam-list small{ margin-left:4px; color:#54727f; }
@@ -1683,7 +1684,9 @@
   try{ famName = localStorage.getItem('shopping_my_name') || ''; }catch(e){}
   const IS_PHONE = /iPhone|iPad|iPod|Android/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 
-  function inviteText(){
+  // kind：'new'＝はじめての人（リンク付き）、'app'＝もうアプリがある人（リンクなし。別のアイコンを作らせないため）
+  function inviteText(kind){
+    if(kind === 'app') return 'めだかさまの買い物リストを一緒に使いませんか？\nいつものアイコンから開いて、左上の「参加者」で合言葉を入力してください。\n合言葉：' + fam.pass;
     // openExternalBrowser=1 は、LINEの中ではなくSafariやChromeで開くための指定（LINEの機能）。案内を出す目印も兼ねる
     const url = (APP_CONFIG.inviteUrl || location.origin + location.pathname.replace(/[^\/]*$/, '')) + '?openExternalBrowser=1';
     return 'めだかさまの買い物リストを一緒に使いませんか？\nアプリの左上の「参加者」を押して合言葉を入力してください。\nアプリ：' + url + '\n合言葉：' + fam.pass;
@@ -1708,9 +1711,11 @@
     if(view === 'members') return head('参加者') + `<ul class="fam-list">${fam.members.map(m => `<li><b>${escapeHtml(m.name)}</b>${m.me ? '<small>（自分）</small>' : ''}</li>`).join('')}</ul>
       <button type="button" class="fam-main fam-line" data-fam="invite">招待</button>
       <button type="button" class="fam-quiet" data-fam="leaveask">共有をやめる</button>`;
-    if(view === 'invite') return head('招待') + `<div class="fam-msg">${escapeHtml(inviteText())}</div>` + (IS_PHONE
-      ? `<a class="fam-main fam-line" target="_blank" rel="noopener" href="https://line.me/R/share?text=${encodeURIComponent(inviteText())}">LINEで招待</a><p class="fam-note">押すとLINEが開き、送る相手を選べます。</p><button type="button" class="fam-quiet" data-fam="copy">文をコピーする</button>`
-      : '<button type="button" class="fam-main fam-line" data-fam="copy">招待文をコピーする</button><p class="fam-note">コピーした文を、LINEなどに貼って送ってください。</p>');
+    if(view === 'invite') return head('招待') + `<div class="fam-msg">合言葉：<b>${escapeHtml(fam.pass)}</b></div>` +
+      [['new', 'はじめての人に送る', 'アプリのリンクと合言葉を送ります。'], ['app', 'アプリがある人に送る', 'リンクは付けずに、合言葉を送ります。']].map(([kind, label, note]) => IS_PHONE
+        ? `<a class="fam-main fam-line" target="_blank" rel="noopener" href="https://line.me/R/share?text=${encodeURIComponent(inviteText(kind))}">${label}</a><p class="fam-note">${note}<button type="button" class="fam-copy" data-fam="copy" data-kind="${kind}">文をコピー</button></p>`
+        : `<button type="button" class="fam-main fam-line" data-fam="copy" data-kind="${kind}">${label}</button><p class="fam-note">${note}</p>`).join('') +
+      `<p class="fam-note">${IS_PHONE ? '緑のボタンを押すとLINEが開き、送る相手を選べます。' : 'ボタンを押すと文をコピーします。LINEなどに貼って送ってください。'}</p>`;
     if(view === 'leave') return head('共有をやめますか？') + `<p>家族の品物は、この端末から見えなくなります。ほかの人の画面には残ります。同じ合言葉を入れれば、また参加できます。</p>${err}
       <button type="button" class="fam-main" data-fam="leave">共有をやめる</button>
       <button type="button" class="fam-quiet" data-fam="back">やめずに戻る</button>`;
@@ -1796,7 +1801,7 @@
     else if(act === 'leaveask') showFam('leave');
     else if(act === 'back') showFam('members');
     else if(act === 'leave') famWork(leaveFamily, ()=>{ closeFam(); showToast('共有をやめました'); });
-    else if(act === 'copy') showToast(await copyText(inviteText()) ? '招待文をコピーしました' : 'コピーできませんでした。文を長押ししてコピーしてください');
+    else if(act === 'copy') showToast(await copyText(inviteText(e.target.closest('[data-fam]').dataset.kind)) ? '招待文をコピーしました' : 'コピーできませんでした。文を長押ししてコピーしてください');
   });
   famSheet.addEventListener('keydown', (e)=>{
     if(e.key === 'Escape' && !famWorking) closeFam();
@@ -2358,7 +2363,7 @@
   // ============== 古い版を開いたままにしない ==============
   // 更新するたびに APP_VERSION を上げる（CLAUDE.md 参照）。画面には何も出さない。
   // 公開中のページの APP_VERSION と違えば、操作中でないときに黙って新しい版へ切り替える。
-  const APP_VERSION = '2026.12.26-1';
+  const APP_VERSION = '2026.12.26-2';
   (function keepLatestVersion(){
     // 切り替えのために付けた ?v= をアドレスから外す
     try{
